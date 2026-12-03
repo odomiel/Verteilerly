@@ -8,19 +8,19 @@ Windows** laufen. Unter Linux entsteht stattdessen ein AppImage
 ## Voraussetzungen
 
 - Windows 10/11 (x64)
-- **Python 3.14** von python.org (das Skript nimmt fest `py -3.14`, nicht die
-  neueste installierte Fassung; eine andere mit `-Python 3.15`)
+- **Python 3.15** von python.org (das Skript nimmt fest `py -3.15`, nicht die
+  neueste installierte Fassung; eine andere mit `-Python 3.14`)
 - Paketabhängigkeiten:
 
 ```powershell
-py -3.14 -m pip install --upgrade pip pyinstaller
-py -3.14 -m pip install --upgrade --upgrade-strategy eager -r requirements.txt
+py -3.15 -m pip install --upgrade pip pyinstaller
+py -3.15 -m pip install --upgrade --upgrade-strategy eager -r requirements.txt
 ```
 
 `requirements.txt` bringt PySide6 (Oberfläche und Vorschau), ReportLab (PDF),
 openpyxl (Excel) und PyYAML (Vorlagen, Kabeltypen). Alle vier liefern fertige
 Wheels für Windows; nachzubauen ist nichts — solange die Python-Fassung nicht
-neuer ist als die Pakete. Für eine frisch erschienene (etwa 3.15) fehlen die
+neuer ist als die Pakete. Für eine frisch erschienene fehlen die
 Wheels oft noch; pip versucht dann zu kompilieren und scheitert ohne C++-Compiler.
 Das Skript bricht in dem Fall sofort ab, statt eine unvollständige `.exe` zu bauen.
 
@@ -31,9 +31,9 @@ powershell -ExecutionPolicy Bypass -File build_windows.ps1
 powershell -ExecutionPolicy Bypass -File build_windows.ps1 -Bump   # Version vorher erhöhen
 
 # oder direkt, ohne das Skript:
-py -3.14 werkzeuge\symboldatei.py
-py -3.14 werkzeuge\windowsangaben.py
-py -3.14 -m PyInstaller --noconfirm --distpath auslieferung Verteilerly.spec
+py -3.15 werkzeuge\symboldatei.py
+py -3.15 werkzeuge\windowsangaben.py
+py -3.15 -m PyInstaller --noconfirm --distpath auslieferung Verteilerly.spec
 ```
 
 Ergebnis: `auslieferung\Verteilerly_<Version>.exe` (z. B.

@@ -5,7 +5,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File build_windows.ps1
 #   powershell -ExecutionPolicy Bypass -File build_windows.ps1 -Bump   # Version vorher erhoehen
-#   powershell -ExecutionPolicy Bypass -File build_windows.ps1 -Python 3.15
+#   powershell -ExecutionPolicy Bypass -File build_windows.ps1 -Python 3.14
 #
 # Ergebnis ist genau eine Datei, ohne Installation startbar:
 #   auslieferung\Verteilerly_<Version>.exe
@@ -16,9 +16,9 @@
 #
 # Python wird fest gewaehlt statt "py -3": das nimmt die neueste installierte
 # Fassung, und fuer eine frisch erschienene gibt es oft noch keine fertigen
-# Pakete (PyYAML fuer 3.15 etwa nur als Quelltext - ohne C++-Compiler scheitert
+# Pakete (PyYAML fuer 3.15 anfangs nur als Quelltext - ohne C++-Compiler scheitert
 # die Installation, und die .exe kommt ohne yaml heraus).
-param([switch]$Bump, [switch]$OhneProbelauf, [string]$Python = "3.14")
+param([switch]$Bump, [switch]$OhneProbelauf, [string]$Python = "3.15")
 
 $ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot

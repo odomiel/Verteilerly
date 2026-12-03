@@ -132,7 +132,7 @@ chmod +x Verteilerly-<version>-x86_64.AppImage
 ./Verteilerly-<version>-x86_64.AppImage
 ```
 
-Das Abbild (etwa 40 MB) bringt **Python 3.14 und Qt selbst mit**; verlangt wird
+Das Abbild (etwa 40 MB) bringt **Python 3.15 und Qt selbst mit**; verlangt wird
 nur eine glibc ab 2.34 (Debian 12, Ubuntu 22.04 und neuer). Nichts wird
 installiert.
 
@@ -174,7 +174,7 @@ curl -sS https://bootstrap.pypa.io/get-pip.py | .venv/bin/python3
 ```
 
 Gebraucht werden ein aktuelles Python 3 — entwickelt und gebaut wird mit
-**3.14** — und die vier Pakete aus `requirements.txt`: PySide6 (Oberfläche),
+**3.15** — und die vier Pakete aus `requirements.txt`: PySide6 (Oberfläche),
 ReportLab (PDF), openpyxl (Excel) und PyYAML (Vorlagen). Für die Tests kommt
 pypdf dazu, zum Verpacken PyInstaller.
 
@@ -194,7 +194,7 @@ es neuere Fassungen der Abhängigkeiten oder der Python-Basis gibt, und meldet
 das — abgebrochen wird deswegen nie, ohne Netz wird weitergebaut.
 
 **Linux** (`werkzeuge/appimage.py`): Grundlage ist eine python-appimage mit
-Python 3.14; die Systembibliotheken kommen aus Debian bookworm statt vom
+Python 3.15; die Systembibliotheken kommen aus Debian bookworm statt vom
 Baurechner, damit die glibc-Untergrenze dieselbe bleibt. Qt wird auf das
 beschnitten, was das Programm anfasst — so bleiben es 40 statt 60 MB.
 
