@@ -1,13 +1,13 @@
-Qt 6.12.0 - Fremdbestandteile
+Qt 6.12.1 - Fremdbestandteile
 ===========================
 
-Qt-Fassung: 6.12.0
+Qt-Fassung: 6.12.1
 
 Qt selbst steht unter der LGPL-3.0 (LGPL-3.0.txt, GPL-3.0.txt). Die
 folgenden Bestandteile anderer Projekte sind in die mitgelieferten
 Qt-Bibliotheken eingebaut und stehen unter ihren eigenen Lizenzen.
 Zusammengestellt aus den Dateien qt_attribution.json des Quelltextes
-(qtbase und qtsvg 6.12.0) mit werkzeuge/qt_fremdbestandteile.py.
+(qtbase und qtsvg 6.12.1) mit werkzeuge/qt_fremdbestandteile.py.
 
 ------------------------------------------------------------------------
 D3D12 Memory Allocator v3.1.0
@@ -495,7 +495,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-Freetype 2 2.14.3
+Freetype 2 2.15.0
 Verwendung: Optionally used in Qt GUI and platform plugins. Configure with -no-freetype, or -system-freetype to avoid.
 Lizenz: Freetype Project License or GNU General Public License v2.0 only (FTL OR GPL-2.0-only)
 Homepage: http://www.freetype.org
@@ -1222,7 +1222,7 @@ used in advertising or otherwise to promote the sale, use or other dealings
 in this Software without prior written authorization from The Open Group.
 
 ------------------------------------------------------------------------
-HarfBuzz-NG 14.5.0
+HarfBuzz-NG 15.1.0
 Verwendung: Optionally used in Qt GUI. Configure with -system-harfbuzz to force the use of the system library, or -qt-harfbuzz to link statically to the library that is bundled with your Qt version.
 Lizenz: MIT License (MIT)
 Homepage: http://harfbuzz.org
@@ -1306,7 +1306,7 @@ shall not be misrepresented as the original profile.
 (original source location: http://www.color.org/srgbprofiles.xalter)
 
 ------------------------------------------------------------------------
-LibJPEG-turbo 3.2.0
+LibJPEG-turbo 3.2.1
 Verwendung: Used in the qjpeg image plugin. Configure with -system-libjpeg or -no-libjpeg to avoid.
 Lizenz: Independent JPEG Group License and BSD 3-Clause "New" or "Revised" License (IJG AND BSD-3-Clause)
 Homepage: http://libjpeg-turbo.virtualgl.org/
@@ -1495,7 +1495,7 @@ commercial products, provided that all warranty or liability claims are
 assumed by the product vendor.
 
 ------------------------------------------------------------------------
-LibPNG 1.6.58
+LibPNG 1.6.59
 Verwendung: Used in the qpng image plugin. Configure with -system-libpng or -no-libpng to avoid.
 Lizenz: libpng License and PNG Reference Library version 2 (Libpng AND libpng-2.0)
 Homepage: http://www.libpng.org/pub/png/libpng.html
@@ -1666,15 +1666,15 @@ Written by Alexander Peslyak - better known as Solar Designer <solar@openwall.co
 Lizenztext: CC0-1.0 - siehe "Allgemeine Lizenztexte" am Ende.
 
 ------------------------------------------------------------------------
-MD4C 0.5.3
+MD4C 0.6.0
 Verwendung: Optionally used in QTextDocument if configured with textmarkdownreader.
 Lizenz: MIT License (MIT)
 Homepage: https://github.com/mity/md4c
-Copyright © 2016-2024 Martin Mitáš
+Copyright © 2016-2026 Martin Mitáš
 
 # The MIT License (MIT)
 
-Copyright © 2016-2024 Martin Mitáš
+Copyright © 2016-2026 Martin Mitáš
 
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the “Software”),
@@ -1703,7 +1703,7 @@ Written by Colin Plumb in 1993, no copyright is claimed. Ian Jackson <ian@chiark
 Lizenztext: CC0-1.0 - siehe "Allgemeine Lizenztexte" am Ende.
 
 ------------------------------------------------------------------------
-PCRE2 10.48
+PCRE2 10.49
 Verwendung: Used in Qt Core (QRegularExpression).
 Lizenz: BSD 3-clause "New" or "Revised" License with PCRE2 binary-like Packages Exception (LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception)
 Homepage: http://www.pcre.org/
@@ -1817,7 +1817,7 @@ includes package A, the condition is not imposed on package B unless it uses
 PCRE2 independently.
 
 ------------------------------------------------------------------------
-PCRE2 - Stack-less Just-In-Time Compiler 10.48
+PCRE2 - Stack-less Just-In-Time Compiler 10.49
 Verwendung: Used in Qt Core (QRegularExpression).
 Lizenz: BSD 2-clause "Simplified" License (BSD-2-Clause)
 Homepage: http://www.pcre.org/
@@ -2041,11 +2041,11 @@ Copyright (C) 2016 Intel Corporation
 Lizenztext: CC0-1.0 - siehe "Allgemeine Lizenztexte" am Ende.
 
 ------------------------------------------------------------------------
-TinyCBOR 7.0
+TinyCBOR 7.1
 Verwendung: Used for QCborStreamReader and QCborStreamWriter.
 Lizenz: MIT License (MIT)
 Homepage: https://github.com/intel/tinycbor
-Copyright (C) 2015-2025 Intel Corporation
+Copyright (C) 2015-2026 Intel Corporation
 
 MIT License
 
@@ -2113,7 +2113,7 @@ promote the sale, use or other dealings in this Software without
 prior written authorization from the authors.
 
 ------------------------------------------------------------------------
-Data Compression Library (zlib) 1.3.2
+Data Compression Library (zlib) 1.4
 Verwendung: Optionally used in Qt Core and development tools. Configure with -system-zlib to avoid.
 Lizenz: zlib License (Zlib)
 Homepage: https://zlib.net/
