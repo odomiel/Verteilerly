@@ -14,7 +14,7 @@ Windows** laufen. Unter Linux entsteht stattdessen ein AppImage
 
 ```powershell
 py -3.14 -m pip install --upgrade pip pyinstaller
-py -3.14 -m pip install -r requirements.txt
+py -3.14 -m pip install --upgrade --upgrade-strategy eager -r requirements.txt
 ```
 
 `requirements.txt` bringt PySide6 (Oberfläche und Vorschau), ReportLab (PDF),

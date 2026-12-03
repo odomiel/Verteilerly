@@ -51,7 +51,9 @@ if (-not $Version) { throw "Keine VERSION in verteilerly/version.py gefunden." }
 
 Write-Host "==== Abhaengigkeiten sicherstellen (Python $Python) ===="
 Invoke-Py -m pip install --upgrade pip pyinstaller
-Invoke-Py -m pip install -r requirements.txt
+# --upgrade, weil requirements.txt nur Untergrenzen nennt: ohne bliebe liegen,
+# was am Baurechner zufaellig installiert ist (so kam ein altes Qt in die .exe).
+Invoke-Py -m pip install --upgrade --upgrade-strategy eager -r requirements.txt
 
 Write-Host "==== Symbol und Versionsangaben ($Version) ===="
 Invoke-Py werkzeuge\symboldatei.py
