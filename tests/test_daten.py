@@ -311,6 +311,15 @@ class TestKabeltypen(unittest.TestCase):
         self.assertEqual(typ.farben(22), ("bl-sw", "rt-sw"))
         self.assertEqual(typ.farben(23), ("ws", "br"))  # Code beginnt erneut
 
+    def test_netzwerkkabel_cat_vier_paare(self):
+        """TIA-568: bl, or, gn, br - die a-Ader weiss in der Paarfarbe."""
+        typ = self.typen.holen("cat")
+        self.assertEqual(
+            [typ.farben(da) for da in range(1, 5)],
+            [("ws-bl", "bl"), ("ws-or", "or"), ("ws-gn", "gn"), ("ws-br", "br")],
+        )
+        self.assertEqual(typ.farben(5), ("ws-bl", "bl"))  # Code beginnt erneut
+
     def test_unbekannter_typ(self):
         with self.assertRaises(KabeltypFehler):
             self.typen.holen("gibtsnicht")

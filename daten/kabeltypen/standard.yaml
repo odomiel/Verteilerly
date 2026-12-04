@@ -123,3 +123,22 @@ kabeltypen:
       - rs-sw
       - bl-sw
       - rt-sw
+
+  - id: cat
+    name: "Netzwerkkabel CAT (TIA-568, vier Paare)"
+    beschreibung: >-
+      Twisted-Pair-Kabel der Kategorien CAT 5e bis CAT 7. Vier Paare in der
+      Folge bl - or - gn - br (Paar 1 bis 4 nach TIA-568); die a-Ader ist
+      weiss mit Ring oder Streifen in der Paarfarbe, die b-Ader hat die
+      Paarfarbe. Ein Kabel hat vier Doppeladern - wird ein groesseres
+      angegeben, beginnt der Code nach dem vierten Paar erneut.
+    regel: liste
+    adern:
+      - ws-bl
+      - bl
+      - ws-or
+      - or
+      - ws-gn
+      - gn
+      - ws-br
+      - br
