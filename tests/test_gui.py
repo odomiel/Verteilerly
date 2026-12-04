@@ -1428,6 +1428,27 @@ class TestLeistenModell(unittest.TestCase):
         self.assertFalse(ansicht.vor.isEnabled())
         self.assertTrue(ansicht.zurueck.isEnabled())
 
+    def test_die_leistenwahl_waechst_mit_dem_laengsten_eintrag(self):
+        """Erst leer gezeigt, dann zweistellige Leisten: nichts abgeschnitten.
+
+        Die Vorgabe von Qt misst nur beim ersten Zeigen - im Programm ist
+        da noch kein Verteiler geladen, und "Leiste 12  (100 DA)" stand
+        abgeschnitten im Feld.
+        """
+        ansicht = LeistenAnsicht()
+        bauteil_zurueckgeben(self, ansicht)
+        ansicht.show()
+        ANWENDUNG.processEvents()
+        ansicht.verteiler_setzen(Verteiler.aus_buchten([(12, 100)], "HVt", "1"))
+        ANWENDUNG.processEvents()
+        wahl = ansicht.auswahl
+        laengster = max(
+            wahl.fontMetrics().horizontalAdvance(wahl.itemText(i))
+            for i in range(wahl.count())
+        )
+        self.assertIn("12", wahl.itemText(wahl.count() - 1))
+        self.assertGreater(wahl.width(), laengster)
+
     def test_ohne_verteiler_sind_die_pfeile_aus(self):
         ansicht = LeistenAnsicht()
         ansicht.verteiler_setzen(None)

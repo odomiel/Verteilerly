@@ -1092,6 +1092,13 @@ class LeistenAnsicht(QWidget):
         self.verteiler: Verteiler | None = None
 
         self.auswahl = QComboBox()
+        # Die Breite folgt dem laengsten Eintrag, und zwar bei jedem neuen
+        # Verteiler. Die Vorgabe (AdjustToContentsOnFirstShow) misst nur
+        # beim ersten Zeigen - da ist die Liste meist noch leer, und
+        # "Leiste 12  (100 DA)" wurde abgeschnitten.
+        self.auswahl.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToContents
+        )
         self.auswahl.currentIndexChanged.connect(self._leiste_gewechselt)
 
         # Durchblättern ohne den Umweg über das Aufklappmenü - wie über
@@ -1930,6 +1937,9 @@ class LeistenAnsicht(QWidget):
                     leiste.nummer,
                 )
         self.auswahl.blockSignals(False)
+        # Auch eine schmale Ansicht drueckt das Feld nicht unter den
+        # laengsten Eintrag - sonst nimmt das Layout die Mindestbreite.
+        self.auswahl.setMinimumWidth(self.auswahl.sizeHint().width())
         stelle = -1 if erste or vorher is None else self.auswahl.findData(vorher)
         self.auswahl.setCurrentIndex(
             stelle if stelle >= 0 else (0 if self.auswahl.count() else -1)
