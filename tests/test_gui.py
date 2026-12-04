@@ -5100,6 +5100,7 @@ class TestMenuezustaende(unittest.TestCase):
             "Verteilerbelegung umkehren",
             "Kürzung am Kabel anzeigen",
             "Belegung an lange Namen anpassen",
+            "Automatisch speichern",
             "Einmal am Tag nach Updates sehen",
             "Vorlagen für das Rangierfeld…"],
         )

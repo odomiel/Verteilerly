@@ -156,7 +156,7 @@ UEBERNAHME_EINZELN = frozenset({
     "blattvorlage", "schreibweise", "rangiervorlagen", "thema", "sprache",
     "exportformat", "pdf_blaetter", "kuerzung_zeigen", "belegung_waechst",
     "ansichtsknopf", "uebersicht", "leistenansicht", "vorschau",
-    "update_pruefen", "felder_ausgeblendet",
+    "update_pruefen", "felder_ausgeblendet", "auto_speichern",
 })
 #: Ganze Gruppen, die mitkommen: die Projektdaten-Vorgaben und die
 #: Beschriftungen. Als Praefix, weil QSettings sie als ``briefkopf/firma``
@@ -177,6 +177,11 @@ def _darf_uebernehmen(schluessel: str) -> bool:
         or schluessel.startswith(UEBERNAHME_GRUPPEN)
     )
 VORSCHAU_VERZUG = 250  # ms, damit das Tippen nicht stockt
+#: Spaetestens so lange nach der ersten ungespeicherten Aenderung schreibt
+#: das automatische Speichern die Datei (ms). Der Takt wird beim weiteren
+#: Tippen NICHT neu aufgezogen - sonst kaeme bei durchgehender Arbeit nie
+#: ein Speichern zustande.
+AUTOSPEICHERN_VERZUG = 30_000
 
 #: Wie viele Schritte sich zurücknehmen lassen. Ein Stand ist das
 #: Projekt als Dict - klein genug, dass fünfzig davon nicht auffallen.
@@ -214,7 +219,7 @@ class Hauptfenster(QMainWindow):
 
         self.projekt: Projekt | None = None
         self.pfad: pathlib.Path | None = None
-        self.veraendert = False
+        self._veraendert = False
         #: Diese Datei wird nicht zurueckgeschrieben - entweder, weil sie
         #: so geoeffnet wurde, oder weil sie auf der Platte schreibgeschuetzt
         #: ist. Geaendert werden darf trotzdem; der Weg hinaus ist
@@ -453,6 +458,10 @@ class Hauptfenster(QMainWindow):
         self.vorschau_takt.setSingleShot(True)
         self.vorschau_takt.setInterval(VORSCHAU_VERZUG)
         self.vorschau_takt.timeout.connect(self._vorschau_auffrischen)
+        self.speicher_takt = QTimer(self)
+        self.speicher_takt.setSingleShot(True)
+        self.speicher_takt.setInterval(AUTOSPEICHERN_VERZUG)
+        self.speicher_takt.timeout.connect(self.automatisch_speichern)
 
         self.hauptteiler = QSplitter(Qt.Orientation.Horizontal)
         self.hauptteiler.addWidget(self.teiler)
@@ -745,6 +754,20 @@ class Hauptfenster(QMainWindow):
         )
         self.aktion_belegung_waechst.triggered.connect(self.belegung_wachsen)
         einstellungen.addAction(self.aktion_belegung_waechst)
+        # Automatisch speichern: von Haus aus aus - es ueberschreibt die
+        # Projektdatei ohne Rueckfrage, das soll man selbst gewollt haben.
+        self.aktion_auto_speichern = QAction(u("&Automatisch speichern"), self)
+        self.aktion_auto_speichern.setCheckable(True)
+        self.aktion_auto_speichern.setChecked(
+            self.einstellungen.value("auto_speichern", False, type=bool)
+        )
+        self.aktion_auto_speichern.setStatusTip(
+            u("Schreibt einen geänderten Verteiler nach spätestens {0} Sekunden "
+              "in seine Datei — nicht bei einem ungespeicherten oder "
+              "schreibgeschützten").format(AUTOSPEICHERN_VERZUG // 1000)
+        )
+        self.aktion_auto_speichern.triggered.connect(self.auto_speichern_schalten)
+        einstellungen.addAction(self.aktion_auto_speichern)
         # Einmal am Tag nachsehen, ob es eine neuere Fassung gibt. Wer
         # das nicht will, schaltet es hier ab - dann geht das Programm
         # nie ins Netz.
@@ -1067,6 +1090,25 @@ class Hauptfenster(QMainWindow):
             self.projekt.rangierung_schreibweise = self.schreibweise.id
         self._vorschau_anstossen()
 
+    @property
+    def veraendert(self) -> bool:
+        """Steht etwas Ungespeichertes da?"""
+        return self._veraendert
+
+    @veraendert.setter
+    def veraendert(self, wert: bool) -> None:
+        # Jeder Weg, der etwas aendert, setzt diesen Merker - darum haengt
+        # das automatische Speichern hier und nicht an den einzelnen Wegen
+        # (Zuruecknehmen, Leisten beschriften, Belegung umkehren ...).
+        self._veraendert = bool(wert)
+        takt = getattr(self, "speicher_takt", None)
+        if takt is None:
+            return
+        if self._veraendert:
+            self._auto_speichern_anstossen()
+        else:
+            takt.stop()
+
     def _titel_setzen(self) -> None:
         teile = ["Verteilerly"]
         if self.projekt is not None:
@@ -1186,6 +1228,66 @@ class Hauptfenster(QMainWindow):
         self._titel_setzen()
         self.aktionen_auffrischen()
         self._vorschau_anstossen()
+
+    def auto_speichern_schalten(self, an: bool) -> None:
+        """Schaltet das automatische Speichern - eine Sache des Rechners."""
+        self.einstellungen.setValue("auto_speichern", bool(an))
+        self.statusBar().showMessage(
+            u("Geänderte Verteiler werden automatisch gespeichert") if an
+            else u("Es wird nicht mehr automatisch gespeichert"),
+            6000,
+        )
+        if an:
+            # Was schon geaendert dasteht, kommt auch dran.
+            self._auto_speichern_anstossen()
+        else:
+            self.speicher_takt.stop()
+
+    def _auto_speichern_anstossen(self) -> None:
+        """Zieht den Takt auf, wenn er nicht schon laeuft.
+
+        Nicht neu aufgezogen: wer ohne Pause weitertippt, bekaeme sonst
+        nie ein Speichern. Gespeichert wird also spaetestens
+        ``AUTOSPEICHERN_VERZUG`` nach der ersten offenen Aenderung.
+        """
+        if (
+            self.aktion_auto_speichern.isChecked()
+            and self.veraendert
+            and not self.speicher_takt.isActive()
+        ):
+            self.speicher_takt.start()
+
+    def automatisch_speichern(self) -> bool:
+        """Schreibt den Verteiler in seine Datei, ohne zu fragen.
+
+        Nur, wo es nichts zu fragen gibt: eine Datei muss es schon geben
+        (sonst braeuchte es den Dateidialog), und schreibgeschuetzt
+        bleibt schreibgeschuetzt. Ein Fehler kommt in die Statuszeile,
+        nicht in einen Kasten - ein Speichern im Hintergrund soll die
+        Arbeit nicht anhalten. Der Stapel zum Zuruecknehmen bleibt.
+        """
+        if not (
+            self.aktion_auto_speichern.isChecked()
+            and self.projekt is not None
+            and self.pfad is not None
+            and self.veraendert
+            and not self.schreibgeschuetzt
+        ):
+            return False
+        try:
+            projektdatei.speichern(self.projekt, self.pfad)
+        except OSError as fehler:
+            self.statusBar().showMessage(
+                u("Automatisch speichern fehlgeschlagen: {0}").format(fehler)
+            )
+            return False
+        self.veraendert = False
+        self._titel_setzen()
+        self.aktionen_auffrischen()
+        self.statusBar().showMessage(
+            u("Automatisch gespeichert: {0}").format(self.pfad.name), 6000
+        )
+        return True
 
     def updates_pruefen(self, an: bool) -> None:
         """Schaltet die taegliche Nachfrage nach einer neueren Fassung."""

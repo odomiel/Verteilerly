@@ -100,6 +100,15 @@ program says so and removes it from the list. <b>Clear list</b> forgets them
 all. The list belongs to this computer: it is kept in the
 <code>Verteilerly.conf</code> and travels in no backup package.</p>
 
+<p><b>Save automatically</b> — <b>Settings ▸ Save automatically</b> writes a
+changed frame to its file <b>30 seconds after the first unsaved change at the
+latest</b>, without asking; typing on does not postpone it. It is <b>off</b> by
+default, because it overwrites the file. It only saves where there is nothing
+to ask: a frame that was never saved needs <i>Save as…</i> first, and a
+read-only one is left alone. If it fails, the reason is shown in the status
+bar and the dot in the title bar stays. <i>Undo</i> goes back past the save as
+it always does.</p>
+
 <p><b>Opening read-only</b> — <b>File ▸ Open read-only…</b> (Ctrl+Shift+O)
 shows a file for <b>looking at</b>: <b>nothing can be changed</b>. No cell takes
 an entry, <i>Del</i> empties none, alignment, bold, italic and the split cell
@@ -1717,7 +1726,7 @@ extensions</i>.</p>
 <tr><td>Save as template…</td><td></td></tr>
 <tr><td>Search…</td><td>Ctrl+F</td></tr>
 <tr><td>Project data…</td><td>Ctrl+B</td></tr>
-<tr><td rowspan="10"><b>Settings</b></td><td>Sheet template…</td><td>Ctrl+Shift+B</td></tr>
+<tr><td rowspan="14"><b>Settings</b></td><td>Sheet template…</td><td>Ctrl+Shift+B</td></tr>
 <tr><td>Frame templates…</td><td>Ctrl+Shift+V</td></tr>
 <tr><td>Defaults for new frames…</td><td></td></tr>
 <tr><td>Back up templates and settings…</td><td></td></tr>
@@ -1728,6 +1737,7 @@ extensions</i>.</p>
 <tr><td>Reverse the frame layout</td><td></td></tr>
 <tr><td>Show shortening at the cable</td><td></td></tr>
 <tr><td>Fit the layout to long names</td><td></td></tr>
+<tr><td>Save automatically</td><td></td></tr>
 <tr><td>Look for updates once a day</td><td></td></tr>
 <tr><td>Templates for the jumper field…</td><td></td></tr>
 <tr><td rowspan="4"><b>View</b></td><td>Dark appearance</td><td>Ctrl+D</td></tr>
