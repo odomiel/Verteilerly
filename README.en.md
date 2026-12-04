@@ -54,7 +54,8 @@ data** (company, customer, installation and customer number, drawn, created,
 revision, checked — plus freely named own fields); how it looks comes from the
 **sheet template**: columns, margins, font sizes and the build of the title
 block. Three templates are supplied, your own are a YAML file — or they come
-out of the built-in **sheet template editor** with an immediate preview.
+out of the built-in **sheet template editor** with an immediate preview (off
+by default, switched on under *Manage extensions*).
 Before a template file is taken into use, *Tools* checks it and refreshes
 outdated entries.
 

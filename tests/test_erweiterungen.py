@@ -13,6 +13,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import QSettings  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 ANWENDUNG = QApplication.instance() or QApplication([])
@@ -90,14 +91,25 @@ class TestFinden(unittest.TestCase):
     def _fremd(self, kennung: str) -> Fund:
         return next(f for f in erweiterungen.finden([self.ordner]) if f.kennung == kennung)
 
-    def test_die_eingebauten_sind_dabei_und_an(self):
+    def test_die_eingebauten_sind_dabei_und_meist_an(self):
         funde = {f.kennung: f for f in erweiterungen.finden([])}
-        editor = funde["blattvorlageneditor"]
-        self.assertTrue(editor.eingebaut)
-        self.assertIsNotNone(editor.erweiterung)
-        self.assertEqual(editor.fehler, "")
-        self.assertTrue(erweiterungen.eingeschaltet(editor, set(), set()))
-        self.assertFalse(erweiterungen.eingeschaltet(editor, set(), {"blattvorlageneditor"}))
+        protokoll = funde["protokoll"]
+        self.assertTrue(protokoll.eingebaut)
+        self.assertIsNotNone(protokoll.erweiterung)
+        self.assertEqual(protokoll.fehler, "")
+        self.assertTrue(erweiterungen.eingeschaltet(protokoll, set(), set()))
+        self.assertFalse(erweiterungen.eingeschaltet(protokoll, set(), {"protokoll"}))
+
+    def test_editor_und_zufall_sind_von_haus_aus_aus(self):
+        """Eingebaut, aber erst an, wenn sie in ``an`` stehen - wie CSV2Excel."""
+        funde = {f.kennung: f for f in erweiterungen.finden([])}
+        for kennung in ("blattvorlageneditor", "zufall"):
+            with self.subTest(erweiterung=kennung):
+                fund = funde[kennung]
+                self.assertTrue(fund.eingebaut)
+                self.assertFalse(fund.von_haus_aus_an)
+                self.assertFalse(erweiterungen.eingeschaltet(fund, set(), set()))
+                self.assertTrue(erweiterungen.eingeschaltet(fund, {kennung}, set()))
 
     def test_eine_eingebaute_traegt_die_fassung_des_programms(self):
         """Sie wird mit dem Programm ausgeliefert - also dessen Schema."""
@@ -317,8 +329,17 @@ class TestVerankerung(unittest.TestCase):
 
 class TestImHauptfenster(unittest.TestCase):
     def setUp(self):
+        from verteilerly import pfade
         from verteilerly.gui.hauptfenster import Hauptfenster
 
+        from . import einstellung_bewahren
+
+        # Editor und Zufallsverteiler sind von Haus aus aus - hier geht es
+        # um das ganze Menue, also eingeschaltet.
+        conf = QSettings(str(pfade.einstellungsdatei()), QSettings.Format.IniFormat)
+        einstellung_bewahren(self, conf, "erweiterungen_an")
+        conf.setValue("erweiterungen_an", "blattvorlageneditor,zufall")
+        conf.sync()
         self.fenster = Hauptfenster()
         bauteil_zurueckgeben(self, self.fenster)
 
@@ -386,14 +407,19 @@ class TestImHauptfenster(unittest.TestCase):
         einstellung_bewahren(self, f.einstellungen, "erweiterungen_aus")
 
         def ausschalten(dialog):
+            dialog.eintraege["protokoll"].setCheckState(0, Qt.CheckState.Unchecked)
             dialog.eintraege["blattvorlageneditor"].setCheckState(0, Qt.CheckState.Unchecked)
             return ErweiterungenDialog.DialogCode.Accepted
 
         with mock.patch.object(ErweiterungenDialog, "exec", ausschalten):
             f.erweiterungen_verwalten()
-        self.assertEqual(f.einstellungen.value("erweiterungen_aus"), "blattvorlageneditor")
-        # Der Editor bleibt bis zum naechsten Start im Menue.
+        # Was von Haus aus an ist, merkt sich als "aus" - was von Haus aus
+        # aus ist, verschwindet aus "an".
+        self.assertEqual(f.einstellungen.value("erweiterungen_aus"), "protokoll")
+        self.assertEqual(f.einstellungen.value("erweiterungen_an"), "zufall")
+        # Beide bleiben bis zum naechsten Start im Menue.
         self.assertTrue(any("Blattvorlagen" in a.text() for a in self._menue().actions()))
+        self.assertTrue(any("Protokoll" in a.text() for a in self._menue().actions()))
 
     def test_nur_eingebaute_laedt_keine_eigene(self):
         """Der Haken haelt auch eine eingeschaltete eigene Erweiterung aus."""
@@ -585,8 +611,8 @@ class TestVerwaltenDialog(unittest.TestCase):
         )
 
         hallo.setCheckState(0, Qt.CheckState.Checked)
-        dialog.eintraege["blattvorlageneditor"].setCheckState(0, Qt.CheckState.Unchecked)
-        self.assertEqual(dialog.wahl(), ({"hallo", "kaputt"}, {"blattvorlageneditor"}))
+        dialog.eintraege["protokoll"].setCheckState(0, Qt.CheckState.Unchecked)
+        self.assertEqual(dialog.wahl(), ({"hallo", "kaputt"}, {"protokoll"}))
 
     def test_nur_eingebaute_graut_die_eigenen_aus(self):
         from PySide6.QtCore import Qt

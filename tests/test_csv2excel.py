@@ -101,10 +101,13 @@ class TestVonHausAusAus(unittest.TestCase):
         self.assertFalse(erweiterungen.eingeschaltet(fund, set(), set()))
         self.assertTrue(erweiterungen.eingeschaltet(fund, {"csv2excel"}, set()))
 
-    def test_die_anderen_eingebauten_bleiben_an(self):
-        andere = [f for f in erweiterungen.finden([]) if f.kennung != "csv2excel"]
-        self.assertTrue(andere)
-        self.assertTrue(all(erweiterungen.eingeschaltet(f, set(), set()) for f in andere))
+    def test_von_haus_aus_an_sind_genau_drei(self):
+        """Editor, CSV2Excel und Zufallsverteiler schaltet man selbst ein."""
+        an = {
+            f.kennung for f in erweiterungen.finden([])
+            if erweiterungen.eingeschaltet(f, set(), set())
+        }
+        self.assertEqual(an, {"projekt", "protokoll", "rechtschreibung"})
 
     def test_der_haken_im_verwalten_landet_in_an(self):
         from PySide6.QtCore import Qt

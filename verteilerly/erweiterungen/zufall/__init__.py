@@ -29,6 +29,9 @@ class Zufallsverteiler(Erweiterung):
         "Einen Verteiler nach Vorlage anlegen und mit Zufallsdaten füllen — "
         "zum Vorführen und Ausprobieren"
     )
+    # Von Haus aus aus: wer sie braucht, schaltet sie unter
+    # Erweiterungen verwalten ein.
+    von_haus_aus_an = False
 
     def einrichten(self, programm) -> None:
         programm.menueeintrag(

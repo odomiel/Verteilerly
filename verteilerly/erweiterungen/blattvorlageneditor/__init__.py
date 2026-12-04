@@ -18,6 +18,9 @@ class BlattvorlagenEditor(Erweiterung):
         "Werte einer Blattvorlage ändern, die Wirkung sofort am Blatt sehen "
         "und als neue Vorlage speichern"
     )
+    # Von Haus aus aus: wer sie braucht, schaltet sie unter
+    # Erweiterungen verwalten ein.
+    von_haus_aus_an = False
 
     def einrichten(self, programm) -> None:
         programm.menueeintrag(

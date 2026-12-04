@@ -61,7 +61,8 @@ auffallen.
 — dazu frei benannte eigene Felder); wie sie aussehen, die
 **Blattvorlage**: Spalten, Ränder, Schriftgrößen und der Aufbau des
 Schriftfeldes. Drei Vorlagen sind dabei, eigene sind eine YAML-Datei — oder
-entstehen im mitgelieferten **Blattvorlagen-Editor** mit sofortiger Vorschau.
+entstehen im mitgelieferten **Blattvorlagen-Editor** mit sofortiger Vorschau
+(von Haus aus aus, einzuschalten unter *Erweiterungen verwalten*).
 Vor dem Einspielen prüft *Tools* eine Vorlagendatei und frischt veraltete
 Angaben auf.
 
@@ -106,7 +107,8 @@ gewählt wird nur die **Verteilervorlage**, den Rest würfelt das Programm —
 Kabel mit Typ und Adernfarben, Bezeichnungen, Bemerkungen, Rangierungen,
 gekürzte Kabel und Projektdaten. Es entsteht ein neuer, ungespeicherter
 Verteiler, an dem sich Blattvorlagen, Ausgabe und Bedienung zeigen lassen,
-ohne erst eine halbe Stunde zu tippen.
+ohne erst eine halbe Stunde zu tippen. Die Erweiterung ist von Haus aus aus
+und wird unter *Erweiterungen verwalten* eingeschaltet.
 
 **An Verteilerly_CSV2Excel übergeben** (Knopf *An CSV2Excel* in der
 Werkzeugleiste, nur unter Windows): das eigene Werkzeug Verteilerly_CSV2Excel
