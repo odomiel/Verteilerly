@@ -1060,6 +1060,11 @@ def deckblattzeilen(
     Hand. Ein Deckblatt, das die Zeile weglaesst, waehrend das
     Leistenblatt sie zeigt, sieht wie ein Fehler aus - und war einer.
 
+    **Projektdaten nur, wenn die Blattvorlage sie fuehrt**
+    (``briefkopffelder``): was der Dialog nicht anbietet, laesst sich
+    nicht ausfuellen - auf dem Deckblatt stuende sonst ein Wert aus den
+    Vorgaben, den niemand mehr aendern kann.
+
     Das Deckblatt hat Platz und schreibt die Woerter deshalb aus:
     "Verteilernummer" statt "Verteiler-Nr.". Wer ein Wort selbst gesetzt
     hat, bekommt seines - auch hier.
@@ -1069,6 +1074,14 @@ def deckblattzeilen(
     def wort(marke: str, vorgabe: str) -> str:
         return projekt.beschriftungen.get(marke, "").strip() or vorgabe
 
+    # Projektdaten nur, wenn die Blattvorlage sie fuehrt - dieselbe
+    # Auswahl, die der Dialog Projektdaten anbietet.
+    gefuehrt = set(briefkopffelder(vorlage))
+
+    def projektdaten(marke: str, vorgabe: str, wert: str) -> tuple[str, str]:
+        felder = PAARMARKEN.get(marke, (marke,))
+        return (wort(marke, vorgabe), wert if gefuehrt & set(felder) else "")
+
     zeilen = [
         (wort("verteiler", "Verteiler"), v.name),
         (wort("verteilernummer", "Verteilernummer"), v.nummer),
@@ -1076,14 +1089,14 @@ def deckblattzeilen(
         ("Doppeladern", str(v.da_gesamt)),
         ("Kabel", str(len(v.kabel))),
         ("Rangierungen", str(len(v.rangierungen))),
-        (wort("firma", "Firma"), _wert(projekt, "firma")),
-        (wort("kunde", "Kunde"), _wert(projekt, "kunde")),
-        (wort("anlagennummer", "Anlagennummer"), _wert(projekt, "anlagennummer")),
-        (wort("kundennummer", "Kundennummer"), _wert(projekt, "kundennummer")),
-        (wort("erstellt", "Erstellt"), _paar(projekt, "erstellt")),
-        (wort("stand", "Stand"), _paar(projekt, "stand")),
-        (wort("geprueft", "Geprüft"), _paar(projekt, "geprueft")),
-        (wort("gezeichnet", "Gezeichnet"), _paar(projekt, "gezeichnet")),
+        projektdaten("firma", "Firma", _wert(projekt, "firma")),
+        projektdaten("kunde", "Kunde", _wert(projekt, "kunde")),
+        projektdaten("anlagennummer", "Anlagennummer", _wert(projekt, "anlagennummer")),
+        projektdaten("kundennummer", "Kundennummer", _wert(projekt, "kundennummer")),
+        projektdaten("erstellt", "Erstellt", _paar(projekt, "erstellt")),
+        projektdaten("stand", "Stand", _paar(projekt, "stand")),
+        projektdaten("geprueft", "Geprüft", _paar(projekt, "geprueft")),
+        projektdaten("gezeichnet", "Gezeichnet", _paar(projekt, "gezeichnet")),
         ("Blattvorlage", vorlage.name if not vorlage.standard else ""),
     ]
     gefuellt = [(n, w) for n, w in zeilen if str(w).strip()]

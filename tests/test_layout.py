@@ -1,5 +1,7 @@
 """Tests zum Layoutmodell."""
 
+import pathlib
+import tempfile
 import unittest
 
 from verteilerly.blattvorlagen import MITTE, RECHTS, STANDARD, Blattvorlage
@@ -755,6 +757,67 @@ class TestBriefkopffelder(unittest.TestCase):
         self.assertIn("firma", felder)
         self.assertIn("erstellt_am", felder)
         self.assertNotIn("anlagennummer", felder)
+
+
+class TestDeckblattNachVorlage(unittest.TestCase):
+    """Das Deckblatt zeigt nur Projektdaten, die die Blattvorlage fuehrt."""
+
+    def _projekt(self):
+        return Projekt(
+            verteiler=Verteiler.aus_geometrie(1, 2, 10, name="Muster"),
+            briefkopf={
+                "firma": "Musterfirma", "anlagennummer": "123456",
+                "kundennummer": "K-7", "gezeichnet_von": "Lindner",
+            },
+        )
+
+    def _zeilen(self, vorlage):
+        from verteilerly.layout import deckblattzeilen
+
+        return dict(deckblattzeilen(self._projekt(), vorlage))
+
+    def test_was_nicht_im_schriftfeld_steht_fehlt(self):
+        """So wie die Mustertabellen ohne Anlagennummer."""
+        zeilen = self._zeilen(BEISPIELVORLAGE)
+        self.assertEqual(zeilen.get("Firma"), "Musterfirma")
+        self.assertNotIn("Anlagennummer", zeilen)
+        self.assertNotIn("Kundennummer", zeilen)
+        self.assertNotIn("Gezeichnet", zeilen)
+        # Was zum Verteiler selbst gehoert, bleibt.
+        self.assertEqual(zeilen.get("Verteiler"), "Muster")
+
+    def test_ein_feld_im_schriftfeld_steht_auch_auf_dem_deckblatt(self):
+        import dataclasses
+
+        from verteilerly.blattvorlagen import Schriftfeldeintrag
+
+        vorlage = dataclasses.replace(
+            BEISPIELVORLAGE,
+            schriftfeld=BEISPIELVORLAGE.schriftfeld[:-1] + (
+                BEISPIELVORLAGE.schriftfeld[-1]
+                + (Schriftfeldeintrag("anlagennummer"),),
+            ),
+        )
+        self.assertEqual(self._zeilen(vorlage).get("Anlagennummer"), "123456")
+
+    def test_die_standardvorlage_zeigt_weiter_alles(self):
+        zeilen = self._zeilen(STANDARD)
+        self.assertEqual(zeilen.get("Anlagennummer"), "123456")
+        self.assertEqual(zeilen.get("Kundennummer"), "K-7")
+        self.assertEqual(zeilen.get("Gezeichnet"), "Lindner")
+
+    def test_die_mappe_haelt_es_genauso(self):
+        import openpyxl
+
+        from verteilerly.ausgabe import xlsx_schreiben
+
+        with tempfile.TemporaryDirectory() as ordner:
+            ziel = pathlib.Path(ordner) / "probe.xlsx"
+            xlsx_schreiben(self._projekt(), ziel, BEISPIELVORLAGE)
+            blatt = openpyxl.load_workbook(ziel)["Deckblatt"]
+            werte = {str(w) for z in blatt.iter_rows(values_only=True) for w in z if w}
+        self.assertIn("Musterfirma", werte)
+        self.assertNotIn("123456", werte)
 
 
 class TestLeistenblatt(unittest.TestCase):
