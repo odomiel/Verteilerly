@@ -58,6 +58,10 @@ from ...modell import BLATTART_BESCHRIFTUNG, BLATTARTEN, Projekt, Verteiler
 from ...sprachen import u
 from .schriftfeld import AUSRICHTUNGSNAMEN, SchriftfeldEditor
 
+# Woran ein eigenes Feld seine Blattarten traegt; None heisst: wie die
+# Vorgabe der Vorlage.
+BLATTARTROLLE = Qt.ItemDataRole.UserRole
+
 # Was sich als Zahl einstellen laesst: Feld der Blattvorlage, Beschriftung,
 # Einheit, kleinster und groesster Wert, Schrittweite. Die Beschriftungen
 # werden beim Anzeigen uebersetzt, nicht beim Laden des Moduls.
@@ -384,8 +388,8 @@ class EditorDialog(PassenderDialog):
     def _eigenefelderkasten(self) -> QGroupBox:
         """Die Namen der eigenen Felder - und auf welchen Blattarten sie stehen.
 
-        Hier entstehen die Zeilen, die hinter der Marke *eigene* im
-        Schriftfeld erscheinen; **gefuellt** werden sie am Verteiler
+        Hier entstehen die Zeilen, die als Marken ins Schriftfeld gesetzt
+        werden; **gefuellt** werden sie am Verteiler
         (Bearbeiten ▸ Projektdaten). Die Vorlage sagt, welche Zeilen ein
         Blatt hat, das Projekt, was darin steht.
         """
@@ -407,22 +411,29 @@ class EditorDialog(PassenderDialog):
             knopf.clicked.connect(ruf)
             knoepfe.addWidget(knopf)
 
+        # Die Haken gelten dem markierten Feld - ohne Markierung allen.
+        # Jedes Feld traegt seine Wahl in BLATTARTROLLE; ohne eigene folgt
+        # es der Vorgabe der Vorlage (eigene_felder_auf).
+        self._eigene_vorgabe: tuple[str, ...] = tuple(BLATTARTEN)
+        self.eigene.currentItemChanged.connect(self._eigene_haken_zeigen)
         self.eigene_auf: dict[str, QCheckBox] = {}
         blattzeile = QHBoxLayout()
-        blattzeile.addWidget(QLabel(u("Anzeigen auf:")))
+        self.eigene_auf_beschriftung = QLabel(u("Anzeigen auf:"))
+        blattzeile.addWidget(self.eigene_auf_beschriftung)
         for art in BLATTARTEN:
             haken = QCheckBox(u(BLATTART_BESCHRIFTUNG[art]))
             haken.setToolTip(
-                u("Ohne Haken erscheinen die eigenen Felder auf dieser "
-                  "Blattart nicht.")
+                u("Gilt dem markierten Feld; ist keines markiert, allen. "
+                  "Ohne Haken erscheint das Feld auf dieser Blattart nicht.")
             )
-            haken.toggled.connect(self._geaendert)
+            haken.toggled.connect(self._eigene_haken_geaendert)
             self.eigene_auf[art] = haken
             blattzeile.addWidget(haken)
         blattzeile.addStretch(1)
 
         hinweis = QLabel(
-            u("Sichtbar werden sie über die Marke „eigene“ im Schriftfeld.")
+            u("Ein Feld erscheint im Schriftfeld, wo es in einem Block steht. "
+              "Nur mit Haken bei Deckblatt erscheint es allein auf dem Deckblatt.")
         )
         hinweis.setWordWrap(True)
 
@@ -441,6 +452,7 @@ class EditorDialog(PassenderDialog):
         Eintraege, deren Feld es nicht mehr gibt.
         """
         self.schriftfeld.eigene_felder_setzen(self.eigenefelder())
+        self._eigene_haken_zeigen()
         self._geaendert()
 
     def _eigenes_hinzu(self) -> None:
@@ -476,18 +488,76 @@ class EditorDialog(PassenderDialog):
                 namen.append(name)
         return tuple(namen)
 
-    def _eigenefelder_setzen(self, namen, blattarten) -> None:
+    def _eigenefelder_setzen(self, namen, blattarten, einzeln=()) -> None:
+        eigene = dict(einzeln)
+        self._eigene_vorgabe = tuple(blattarten)
         self.eigene.blockSignals(True)
         self.eigene.clear()
         for name in namen:
             eintrag = QListWidgetItem(name)
             eintrag.setFlags(eintrag.flags() | Qt.ItemFlag.ItemIsEditable)
+            if name in eigene:
+                eintrag.setData(BLATTARTROLLE, list(eigene[name]))
             self.eigene.addItem(eintrag)
         self.eigene.blockSignals(False)
+        self._eigene_haken_zeigen()
+
+    def _blattarten_von(self, eintrag) -> tuple[str, ...]:
+        """Was fuer ein Feld gilt - seine Wahl oder die Vorgabe."""
+        arten = eintrag.data(BLATTARTROLLE)
+        return self._eigene_vorgabe if arten is None else tuple(arten)
+
+    def _eigene_haken_zeigen(self, *_args) -> None:
+        """Die Haken zeigen das markierte Feld, ohne Markierung die Vorgabe."""
+        eintrag = self.eigene.currentItem()
+        if eintrag is None:
+            arten = self._eigene_vorgabe
+            self.eigene_auf_beschriftung.setText(u("Anzeigen auf:"))
+        else:
+            arten = self._blattarten_von(eintrag)
+            self.eigene_auf_beschriftung.setText(
+                u("„{0}“ anzeigen auf:").format(eintrag.text().strip())
+            )
         for art, haken in self.eigene_auf.items():
             haken.blockSignals(True)
-            haken.setChecked(art in tuple(blattarten))
+            haken.setChecked(art in arten)
             haken.blockSignals(False)
+
+    def _eigene_haken_geaendert(self, *_args) -> None:
+        arten = tuple(
+            art for art, haken in self.eigene_auf.items() if haken.isChecked()
+        )
+        eintrag = self.eigene.currentItem()
+        self.eigene.blockSignals(True)
+        if eintrag is None:
+            # Ohne Markierung fuer alle: jede einzelne Wahl faellt weg.
+            self._eigene_vorgabe = arten
+            for zeile in range(self.eigene.count()):
+                self.eigene.item(zeile).setData(BLATTARTROLLE, None)
+        else:
+            eintrag.setData(BLATTARTROLLE, list(arten))
+        self.eigene.blockSignals(False)
+        self._geaendert()
+
+    def eigenefelder_auf(self) -> tuple[tuple[str, ...], tuple]:
+        """(Vorgabe, Abweichungen) fuer die Vorlage.
+
+        Halten es alle Felder gleich, ist das die Vorgabe und es gibt
+        keine Abweichung - die Datei bleibt so kurz wie bisher.
+        """
+        je_feld: dict[str, tuple[str, ...]] = {}
+        for zeile in range(self.eigene.count()):
+            eintrag = self.eigene.item(zeile)
+            name = eintrag.text().strip()
+            if name and name not in je_feld:
+                je_feld[name] = self._blattarten_von(eintrag)
+        verschiedene = set(je_feld.values())
+        if len(verschiedene) == 1:
+            return verschiedene.pop(), ()
+        vorgabe = self._eigene_vorgabe
+        return vorgabe, tuple(
+            (name, arten) for name, arten in je_feld.items() if arten != vorgabe
+        )
 
     # -- Spalten -------------------------------------------------------------
 
@@ -608,7 +678,9 @@ class EditorDialog(PassenderDialog):
         for feld in felder:
             feld.blockSignals(False)
         self._spalten_setzen(vorlage.spalten)
-        self._eigenefelder_setzen(vorlage.eigene_felder, vorlage.eigene_felder_auf)
+        self._eigenefelder_setzen(
+            vorlage.eigene_felder, vorlage.eigene_felder_auf, vorlage.eigenes_feld_auf
+        )
         # Erst die Namen, dann das Schriftfeld: dessen Auswahlmenue baut
         # sich aus ihnen, und seine Eintraege zeigen auf sie.
         self.schriftfeld.eigene_felder_setzen(vorlage.eigene_felder)
@@ -652,6 +724,7 @@ class EditorDialog(PassenderDialog):
             anteile = (links, round(1.0 - links, 2))
         else:
             schriftfeld, anteile = self.schriftfeld.werte()
+        vorgabe, einzeln = self.eigenefelder_auf()
         return dataclasses.replace(
             self.basis,
             standard=False,
@@ -663,9 +736,8 @@ class EditorDialog(PassenderDialog):
             buchten_je_blatt=self.buchten.value(),
             spalten=tuple(self.spaltenliste()),
             eigene_felder=self.eigenefelder(),
-            eigene_felder_auf=tuple(
-                art for art, haken in self.eigene_auf.items() if haken.isChecked()
-            ),
+            eigene_felder_auf=vorgabe,
+            eigenes_feld_auf=einzeln,
             **{
                 feld: (wert.value() if wert.decimals() else int(wert.value()))
                 for feld, wert in self.zahlen.items()

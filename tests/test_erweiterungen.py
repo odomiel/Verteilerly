@@ -1314,6 +1314,65 @@ class TestEigeneFelderImEditor(unittest.TestCase):
         self.assertEqual(zurueck.eigene_felder, ("Auftrag", "Monteur"))
         self.assertEqual(zurueck.eigene_felder_auf, ("deckblatt", "leisten"))
 
+    def test_ein_markiertes_feld_bekommt_seine_eigenen_blattarten(self):
+        """Ein Feld nur fuer das Deckblatt - die anderen bleiben, wie sie sind."""
+        from verteilerly.modell import BLATTARTEN
+
+        self._setzen("Auftrag", "Projektleiter")
+        self.dialog.eigene.setCurrentRow(1)
+        self.assertIn("Projektleiter", self.dialog.eigene_auf_beschriftung.text())
+        self.dialog.eigene_auf["belegung"].setChecked(False)
+        self.dialog.eigene_auf["leisten"].setChecked(False)
+        vorlage = self.dialog.vorlage()
+        self.assertEqual(vorlage.blattarten_von("Projektleiter"), ("deckblatt",))
+        self.assertEqual(vorlage.blattarten_von("Auftrag"), BLATTARTEN)
+        # Zurueck auf das andere Feld: die Haken zeigen dessen Wahl.
+        self.dialog.eigene.setCurrentRow(0)
+        self.assertTrue(all(h.isChecked() for h in self.dialog.eigene_auf.values()))
+
+    def test_ohne_markierung_gelten_die_haken_allen(self):
+        self._setzen("Auftrag", "Projektleiter")
+        self.dialog.eigene.setCurrentRow(1)
+        self.dialog.eigene_auf["leisten"].setChecked(False)
+        self.dialog.eigene.setCurrentRow(-1)
+        self.dialog.eigene_auf["belegung"].setChecked(False)
+        vorlage = self.dialog.vorlage()
+        self.assertEqual(vorlage.eigenes_feld_auf, ())
+        self.assertEqual(vorlage.eigene_felder_auf, ("deckblatt", "leisten"))
+
+    def test_die_einzelne_wahl_uebersteht_die_datei_und_das_laden(self):
+        from verteilerly.blattvorlagen import (
+            blattvorlage_als_yaml,
+            blattvorlage_aus_yaml,
+        )
+
+        self._setzen("Auftrag", "Projektleiter")
+        self.dialog.eigene.setCurrentRow(1)
+        self.dialog.eigene_auf["belegung"].setChecked(False)
+        self.dialog.eigene_auf["leisten"].setChecked(False)
+        vorlage = blattvorlage_aus_yaml(
+            blattvorlage_als_yaml(self.dialog.vorlage()), "probe"
+        )
+        self.dialog.basis_uebernehmen(vorlage)
+        self.dialog.eigene.setCurrentRow(1)
+        self.assertEqual(
+            [art for art, h in self.dialog.eigene_auf.items() if h.isChecked()],
+            ["deckblatt"],
+        )
+        self.assertEqual(
+            self.dialog.vorlage().blattarten_von("Projektleiter"), ("deckblatt",)
+        )
+
+    def test_ein_umbenanntes_feld_behaelt_seine_blattarten(self):
+        self._setzen("Auftrag", "Projektleiter")
+        self.dialog.eigene.setCurrentRow(1)
+        self.dialog.eigene_auf["leisten"].setChecked(False)
+        self.dialog.eigene.item(1).setText("Bauleiter")
+        self.assertEqual(
+            self.dialog.vorlage().blattarten_von("Bauleiter"),
+            ("deckblatt", "belegung"),
+        )
+
     def test_eine_geladene_vorlage_fuellt_die_liste(self):
         import dataclasses
 

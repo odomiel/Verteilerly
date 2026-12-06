@@ -502,6 +502,22 @@ class TestEigeneFelderJeBlattart(unittest.TestCase):
         self.assertEqual(self.projekt.eigene_felder_hier("deckblatt", vorlage), [])
         self.assertEqual(self.projekt.eigene_felder_hier("leisten", vorlage), [])
 
+    def test_ein_feld_haelt_es_fuer_sich(self):
+        """Das eine nur aufs Deckblatt, das andere wie die Vorgabe."""
+        self.projekt.eigene_felder["Leiter"] = "Lindner"
+        vorlage = self._ersetzen(
+            eigene_felder=("Standort", "Leiter"),
+            eigenes_feld_auf=(("Leiter", ("deckblatt",)),),
+        )
+        self.assertEqual(
+            self.projekt.eigene_felder_hier("deckblatt", vorlage),
+            [("Standort", "Keller"), ("Leiter", "Lindner")],
+        )
+        self.assertEqual(
+            self.projekt.eigene_felder_hier("leisten", vorlage),
+            [("Standort", "Keller")],
+        )
+
     def test_was_die_vorlage_nicht_kennt_steht_nicht_auf_dem_blatt(self):
         """Der Inhalt bleibt trotzdem erhalten - eine andere Vorlage zeigt ihn."""
         vorlage = self._ersetzen(eigene_felder=())

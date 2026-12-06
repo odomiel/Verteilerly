@@ -966,12 +966,17 @@ Schriftfeldes</b>: wo er in einem Block steht, steht die Zeile.
 Gefüllt werden sie je Verteiler unter <b>Bearbeiten ▸ Projektdaten</b>.
 <code>eigene_felder_auf</code> sagt, auf welchen Blattarten sie erscheinen
 (<code>deckblatt</code>, <code>belegung</code>, <code>leisten</code>); ohne
-Angabe auf allen, eine leere Liste heißt: auf keiner.</p>
+Angabe auf allen, eine leere Liste heißt: auf keiner. Ein Feld, das es anders
+halten soll, nennt <code>eigenes_feld_auf</code> mit seinen eigenen
+Blattarten — hier steht der <i>Projektleiter</i> nur auf dem Deckblatt.</p>
 
 <pre>eigene_felder:
     - Auftrag
     - Monteur
+    - Projektleiter
 eigene_felder_auf: [leisten]
+eigenes_feld_auf:
+    Projektleiter: [deckblatt]
 schriftfeld:
     - [firma, kunde, Auftrag]
     - [verteiler, verteilernummer, leiste]
@@ -1366,12 +1371,16 @@ geht in beide Richtungen, die Blöcke bleiben dabei, wie sie sind.</p>
 <p>Die Gruppe <b>Eigene Felder</b> darunter legt die <b>frei benannten
 Zeilen</b> des Schriftfeldes an: <i>Hinzufügen</i> setzt eine neue in die Liste
 (der Name wird gleich getippt), <i>Entfernen</i> nimmt die gewählte heraus,
-<i>Nach oben</i> und <i>Nach unten</i> ordnen sie. Sichtbar werden sie über die
-Auswahlmenü <b>+</b> des Schriftfeldes: dort stehen die eigenen Felder unter
+<i>Nach oben</i> und <i>Nach unten</i> ordnen sie. Ins Schriftfeld kommen sie
+über das Auswahlmenü <b>+</b> des Schriftfeldes: dort stehen die eigenen Felder unter
 einem Trenner hinter den festen Angaben, und jedes wird in <b>den Block
 gesetzt, in dem es stehen soll</b> — mehrere Felder lassen sich so unabhängig
 voneinander verteilen. Die Häkchenzeile <i>Anzeigen auf</i> sagt, auf welchen
-Blattarten sie erscheinen. Hier stehen nur die <b>Namen</b> — <b>gefüllt</b>
+Blattarten ein Feld erscheint, und zwar <b>für jedes Feld einzeln</b>: sie gilt
+dem markierten Feld (die Zeile nennt es dann beim Namen), ist keines markiert,
+allen. Ein Feld nur mit dem Haken bei <i>Deckblatt</i> steht <b>allein auf dem
+Deckblatt</b> und in keinem Schriftfeld, auch nicht bei den Mustertabellen, die
+ein Feld ohne Block sonst zum Verteiler setzen. Hier stehen nur die <b>Namen</b> — <b>gefüllt</b>
 werden die Zeilen je Verteiler unter <b>Bearbeiten ▸ Projektdaten</b>. Wird
 ein Feld umbenannt oder entfernt, verschwindet sein Eintrag aus dem
 Schriftfeld mit: er zeigte sonst ins Leere.</p>

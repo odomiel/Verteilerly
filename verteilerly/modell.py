@@ -1762,10 +1762,9 @@ class Projekt:
         """
         if vorlage is None:
             return list(self.sichtbare_eigene_felder().items())
-        if blattart not in tuple(vorlage.eigene_felder_auf):
-            return []
+        # Jedes Feld fragt fuer sich: eines darf nur aufs Deckblatt.
         return [
             (name, self.eigene_felder.get(name, ""))
             for name in vorlage.eigene_felder
-            if self.sichtbar(name)
+            if self.sichtbar(name) and blattart in vorlage.blattarten_von(name)
         ]

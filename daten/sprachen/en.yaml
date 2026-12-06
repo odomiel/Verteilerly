@@ -167,10 +167,13 @@ Eigene Felder: Own fields
 Neues Feld: New field
 ? "Namen der eigenen Zeilen des Schriftfeldes. Gefüllt werden sie je Verteiler unter Bearbeiten ▸ Projektdaten."
 : "Names of the own rows of the title block. They are filled per frame under Edit ▸ Project data."
-Ohne Haken erscheinen die eigenen Felder auf dieser Blattart nicht.: Without a tick the own fields do not
-  appear on this kind of sheet.
-Sichtbar werden sie über die Marke „eigene“ im Schriftfeld.: They become visible through the mark „eigene“
-  in the title block.
+"Gilt dem markierten Feld; ist keines markiert, allen. Ohne Haken erscheint das Feld auf dieser Blattart nicht.": Applies
+  to the selected field; if none is selected, to all of them. Without a tick the field does not appear on this kind of sheet.
+"Ein Feld erscheint im Schriftfeld, wo es in einem Block steht. Nur mit Haken bei Deckblatt erscheint es allein auf dem Deckblatt.": A
+  field appears in the title block where it stands in a block. Ticked for Cover sheet only, it appears on the cover sheet alone.
+"„{0}“ anzeigen auf:": "Show „{0}“ on:"
+"{0}: eigenes_feld_auf ordnet Feldnamen ihre Blattarten zu": "{0}: eigenes_feld_auf assigns kinds of sheet to field names"
+"{0}: eigenes_feld_auf nennt {1}, das unter eigene_felder fehlt": "{0}: eigenes_feld_auf names {1}, which is missing under eigene_felder"
 ? "Welche eigenen Felder es gibt, steht in der Blattvorlage — anzulegen im Blattvorlagen-Editor."
 : "Which own fields exist is set in the sheet template — to be created in the sheet template editor."
 ? "Diese Blattvorlage hat keine eigenen Felder. Anlegen lassen sie sich im Blattvorlagen-Editor."

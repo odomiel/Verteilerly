@@ -735,14 +735,20 @@ def beispielbloecke(vorlage: Blattvorlage) -> tuple[tuple, tuple]:
 
     Ein eigenes Feld, das in keinem Block steht, kommt zum Block mit dem
     Verteiler: bis 2026.11.25 stand es dort von selbst, und eine aeltere
-    Vorlage soll es nicht verlieren.
+    Vorlage soll es nicht verlieren. Ausgenommen ist ein Feld, das nur
+    aufs Deckblatt gehoert - im Schriftfeld waere es fehl am Platz.
     """
     bloecke = [list(block) for block in vorlage.schriftfeld if block]
     if not bloecke:
         return (), ()
     links, rechts = (bloecke[:-1], bloecke[-1]) if len(bloecke) > 1 else (bloecke, [])
     platziert = {e.marke for block in bloecke for e in block}
-    fehlend = [n for n in vorlage.eigene_felder if n not in platziert]
+    # Ein Feld nur fuer das Deckblatt gehoert in kein Schriftfeld.
+    fehlend = [
+        n for n in vorlage.eigene_felder
+        if n not in platziert
+        and {"belegung", "leisten"} & set(vorlage.blattarten_von(n))
+    ]
     if fehlend and links:
         ziel = next(
             (block for block in links if any(e.marke == "verteiler" for e in block)),

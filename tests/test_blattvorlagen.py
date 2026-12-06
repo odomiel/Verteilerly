@@ -177,6 +177,128 @@ class TestEigeneFelderImFormat(unittest.TestCase):
             self._lesen({"eigene_felder_auf": "leisten"})
 
 
+class TestEinzelneFelderImFormat(unittest.TestCase):
+    """Ein Feld darf es anders halten als die uebrigen - etwa nur Deckblatt."""
+
+    def _lesen(self, inhalt, hinweise=None):
+        return blattvorlage_aus_yaml(
+            {"id": "x", "name": "X", **inhalt}, "probe.yaml", hinweise
+        )
+
+    def test_ein_feld_nur_auf_dem_deckblatt(self):
+        vorlage = self._lesen({
+            "eigene_felder": ["Auftrag", "Projektleiter"],
+            "eigenes_feld_auf": {"Projektleiter": ["deckblatt"]},
+        })
+        self.assertEqual(vorlage.blattarten_von("Projektleiter"), ("deckblatt",))
+        self.assertEqual(
+            vorlage.blattarten_von("Auftrag"), STANDARD.eigene_felder_auf
+        )
+
+    def test_ein_unbekannter_name_wird_gemeldet_und_uebergangen(self):
+        hinweise = []
+        vorlage = self._lesen(
+            {"eigene_felder": ["Auftrag"],
+             "eigenes_feld_auf": {"Monteur": ["deckblatt"]}},
+            hinweise,
+        )
+        self.assertEqual(vorlage.eigenes_feld_auf, ())
+        self.assertTrue(any("Monteur" in h for h in hinweise))
+        self.assertFalse(any("unbekannt" in h.lower() for h in hinweise))
+
+    def test_der_rundlauf_schreibt_nur_die_abweichung(self):
+        import dataclasses
+
+        vorlage = dataclasses.replace(
+            STANDARD, id="x", name="X", standard=False,
+            eigene_felder=("Auftrag", "Projektleiter"),
+            eigenes_feld_auf=(
+                ("Auftrag", STANDARD.eigene_felder_auf),
+                ("Projektleiter", ("deckblatt",)),
+            ),
+        )
+        inhalt = blattvorlage_als_yaml(vorlage)
+        self.assertEqual(inhalt["eigenes_feld_auf"], {"Projektleiter": ["deckblatt"]})
+        zurueck = blattvorlage_aus_yaml(inhalt, "probe")
+        self.assertEqual(zurueck.blattarten_von("Projektleiter"), ("deckblatt",))
+        self.assertEqual(zurueck.blattarten_von("Auftrag"), STANDARD.eigene_felder_auf)
+
+    def test_ohne_abweichung_bleibt_die_datei_wie_bisher(self):
+        import dataclasses
+
+        vorlage = dataclasses.replace(
+            STANDARD, id="x", name="X", standard=False, eigene_felder=("Auftrag",)
+        )
+        self.assertNotIn("eigenes_feld_auf", blattvorlage_als_yaml(vorlage))
+
+
+class TestNurAufDemDeckblatt(unittest.TestCase):
+    """Das Feld steht auf dem Deckblatt - und in keinem Schriftfeld."""
+
+    def _vorlage(self, **felder):
+        import dataclasses
+
+        return dataclasses.replace(
+            STANDARD, id="x", name="X", standard=False,
+            eigene_felder=("Auftrag", "Projektleiter"),
+            eigenes_feld_auf=(("Projektleiter", ("deckblatt",)),),
+            **felder,
+        )
+
+    def _projekt(self):
+        projekt = _projekt()
+        projekt.eigene_felder.update(
+            {"Auftrag": "A-42", "Projektleiter": "Frau Lindner"}
+        )
+        return projekt
+
+    def _pruefen(self, vorlage):
+        from verteilerly.layout import deckblatt, deckblattzeilen
+
+        projekt = self._projekt()
+        self.assertIn(("Projektleiter", "Frau Lindner"), deckblattzeilen(projekt, vorlage))
+        self.assertIn("Frau Lindner", _texte(deckblatt(projekt, vorlage)))
+        for blatt in blaetter(projekt, vorlage)[1:]:
+            with self.subTest(blatt=blatt.titel):
+                self.assertNotIn("Frau Lindner", _texte(blatt))
+
+    def test_im_schriftfeld_platziert_bleibt_es_dort_weg(self):
+        schriftfeld = STANDARD.schriftfeld + (("Auftrag", "Projektleiter"),)
+        vorlage = self._vorlage(schriftfeld=schriftfeld)
+        self._pruefen(vorlage)
+        self.assertIn("A-42", _texte(leistenblatt(self._projekt(), 1, vorlage)))
+
+    def test_die_mustertabellen_setzen_es_nicht_von_selbst_hinein(self):
+        """Dort kam ein Feld ohne Block bisher zum Verteiler."""
+        from verteilerly.layout import beispielbloecke
+
+        vorlage = self._vorlage(schriftfeld_art="beispiel")
+        marken = {e.marke for block in beispielbloecke(vorlage)[0] for e in block}
+        self.assertIn("Auftrag", marken)
+        self.assertNotIn("Projektleiter", marken)
+        self._pruefen(vorlage)
+
+    def test_die_mappe_haelt_es_genauso(self):
+        import openpyxl
+
+        from verteilerly.ausgabe import xlsx_schreiben
+
+        vorlage = self._vorlage(schriftfeld_art="beispiel")
+        with tempfile.TemporaryDirectory() as ordner:
+            ziel = pathlib.Path(ordner) / "probe.xlsx"
+            xlsx_schreiben(self._projekt(), ziel, vorlage)
+            buch = openpyxl.load_workbook(ziel)
+        fundorte = {
+            blatt.title
+            for blatt in buch.worksheets
+            for zeile in blatt.iter_rows(values_only=True)
+            if any("Frau Lindner" in str(w) for w in zeile if w is not None)
+        }
+        # Die Datenliste der Projektdaten fragt keine Vorlage - dort
+        # steht jedes Feld.
+        self.assertEqual(fundorte, {"Deckblatt", "Projektdaten"})
+
+
 class TestAlsYaml(unittest.TestCase):
     """Die Umkehrung des Lesens - fuer den Blattvorlagen-Editor."""
 

@@ -930,12 +930,17 @@ stands in a block, the row stands. They are filled in per frame under
 <b>Edit ▸ Project data</b>. <code>eigene_felder_auf</code> says on which kinds
 of sheet they appear (<code>deckblatt</code>, <code>belegung</code>,
 <code>leisten</code>); without the key on all of them, an empty list means: on
-none.</p>
+none. A field that is to behave differently is named under
+<code>eigenes_feld_auf</code> with its own kinds of sheet — here the
+<i>Projektleiter</i> stands on the cover sheet only.</p>
 
 <pre>eigene_felder:
     - Auftrag
     - Monteur
+    - Projektleiter
 eigene_felder_auf: [leisten]
+eigenes_feld_auf:
+    Projektleiter: [deckblatt]
 schriftfeld:
     - [firma, kunde, Auftrag]
     - [verteiler, verteilernummer, leiste]
@@ -1320,11 +1325,16 @@ stay as they are.</p>
 <p>The group <b>Own fields</b> below it creates the <b>freely named rows</b> of
 the title block: <i>Add</i> puts a new one into the list (the name is typed
 right away), <i>Remove</i> takes the selected one out, <i>Up</i> and <i>Down</i>
-order them. They become visible through the mark <code>eigene</code> in the
+order them. They get into the title block through
 the <b>+</b> menu of the title block: there the own fields stand behind the
 fixed entries, after a separator, and each one is put into <b>the block where
 it belongs</b> — so several fields can be distributed independently. The check
-mark row <i>Show on</i> says on which kinds of sheet they appear. Only the
+mark row <i>Show on</i> says on which kinds of sheet a field appears, <b>for
+each field separately</b>: it applies to the selected field (the row then names
+it), and to all of them when none is selected. A field ticked for <i>Cover
+sheet</i> only stands <b>on the cover sheet alone</b> and in no title block, not
+even with the sample tables, which otherwise put a field without a block next
+to the frame. Only the
 <b>names</b> stand here — the rows are <b>filled in</b> per frame under
 <b>Edit ▸ Project data</b>. If a field is renamed or removed, its entry
 disappears from the title block with it: it would otherwise point at

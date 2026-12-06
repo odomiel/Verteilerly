@@ -46,7 +46,7 @@ BLATTSCHLUESSEL = (
     "zeilenhoehe_max", "zeilenhoehe_min",
     "schrift", "spalten", "schriftfeld", "schriftfeld_art",
     "schriftfeld_anteile", "eigene_felder", "eigene_felder_auf",
-    "buchten_je_blatt", "da_nummern",
+    "eigenes_feld_auf", "buchten_je_blatt", "da_nummern",
     "kabel_gedreht", "zeilen_kabel", "belegung",
 )
 SCHRIFTSCHLUESSEL = ("gross", "mittel", "normal", "klein", "leiste")
@@ -229,10 +229,14 @@ class Blattvorlage:
     # Die eigenen Felder des Schriftfeldes: **nur die Namen**, in dieser
     # Reihenfolge. Die Inhalte gehoeren dem Projekt (Bearbeiten ▸
     # Projektdaten) - die Vorlage sagt, welche Zeilen es gibt, nicht was
-    # darin steht. Hinter der Marke „eigene" stehen genau diese.
+    # darin steht. Jeder Name ist eine Marke des Schriftfeldes.
     eigene_felder: tuple[str, ...] = ()
     # Auf welchen Blattarten sie erscheinen. Leer heisst: auf keiner.
     eigene_felder_auf: tuple[str, ...] = BLATTARTEN
+    # Felder, die es anders halten als ``eigene_felder_auf`` - je Name
+    # die Blattarten, etwa ein Projektleiter nur auf dem Deckblatt. Als
+    # Paare, damit die Vorlage unveraenderlich bleibt.
+    eigenes_feld_auf: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
     buchten_je_blatt: int = 2
     da_nummern: bool = False
@@ -266,6 +270,13 @@ class Blattvorlage:
 
     def __str__(self) -> str:
         return self.name
+
+    def blattarten_von(self, name: str) -> tuple[str, ...]:
+        """Auf welchen Blattarten das eigene Feld ``name`` erscheint."""
+        for feld, arten in self.eigenes_feld_auf:
+            if feld == name:
+                return tuple(arten)
+        return tuple(self.eigene_felder_auf)
 
     def spalte(self, feld: str) -> Spalte | None:
         for spalte in self.spalten:
@@ -449,6 +460,9 @@ def blattvorlage_aus_yaml(
         eigene_felder=eigene,
         eigene_felder_auf=_blattarten_aus_yaml(
             inhalt.get("eigene_felder_auf"), wo, hinweise
+        ),
+        eigenes_feld_auf=_einzelne_aus_yaml(
+            inhalt.get("eigenes_feld_auf"), eigene, wo, hinweise
         ),
         schriftfeld_anteile=tuple(
             float(teil) for teil in inhalt.get("schriftfeld_anteile") or ()
@@ -670,6 +684,34 @@ def _blattarten_aus_yaml(
     return tuple(arten)
 
 
+def _einzelne_aus_yaml(
+    inhalt, eigene: tuple[str, ...], wo: str, hinweise: list[str] | None
+) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """Die Felder, die ihre eigenen Blattarten haben - ``Name: [Arten]``.
+
+    Ein Name, den ``eigene_felder`` nicht fuehrt, wird gemeldet und
+    uebergangen: er stuende auf keinem Blatt.
+    """
+    if not inhalt:
+        return ()
+    if not isinstance(inhalt, dict):
+        raise ModellFehler(
+            u("{0}: eigenes_feld_auf ordnet Feldnamen ihre Blattarten zu").format(wo)
+        )
+    paare: list[tuple[str, tuple[str, ...]]] = []
+    for name, arten in inhalt.items():
+        name = str(name).strip()
+        if name not in eigene:
+            if hinweise is not None:
+                hinweise.append(
+                    u("{0}: eigenes_feld_auf nennt {1}, das unter eigene_felder fehlt")
+                    .format(wo, name)
+                )
+            continue
+        paare.append((name, _blattarten_aus_yaml(arten if arten is not None else [], wo, hinweise)))
+    return tuple(paare)
+
+
 def blattvorlage_als_yaml(vorlage: Blattvorlage) -> dict:
     """Die Vorlage als Inhalt einer Datei - nur, was vom Standard abweicht.
 
@@ -713,6 +755,14 @@ def blattvorlage_als_yaml(vorlage: Blattvorlage) -> dict:
         inhalt["eigene_felder"] = list(vorlage.eigene_felder)
     if vorlage.eigene_felder_auf != STANDARD.eigene_felder_auf:
         inhalt["eigene_felder_auf"] = list(vorlage.eigene_felder_auf)
+    einzeln = {
+        name: list(arten)
+        for name, arten in vorlage.eigenes_feld_auf
+        if name in vorlage.eigene_felder
+        and tuple(arten) != tuple(vorlage.eigene_felder_auf)
+    }
+    if einzeln:
+        inhalt["eigenes_feld_auf"] = einzeln
     for feld in ("buchten_je_blatt", "da_nummern", "kabel_gedreht",
                  "zeilen_kabel"):
         _abweichung(inhalt, feld, getattr(vorlage, feld), getattr(STANDARD, feld))
