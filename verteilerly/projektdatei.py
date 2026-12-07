@@ -341,6 +341,19 @@ def aus_dict(daten: dict[str, Any]) -> Projekt:
     if daten.get("dateikennung") != DATEIKENNUNG:
         raise ProjektdateiFehler(u("Das ist keine Verteilerly-Projektdatei"))
     version = daten.get("formatversion")
+    if (
+        isinstance(version, int) and not isinstance(version, bool)
+        and version > FORMATVERSION
+    ):
+        # Eine neuere Fassung hat die Datei geschrieben. Das soll die
+        # Meldung sagen - "nicht unterstuetzt" klaenge nach einer
+        # kaputten Datei, dabei hilft ein Update.
+        raise ProjektdateiFehler(
+            u("Diese Datei stammt aus einer neueren Verteilerly-Version "
+              "(Formatversion {0}, diese Fassung liest bis {1}). Bitte "
+              "Verteilerly aktualisieren, um sie zu öffnen.").format(
+                version, FORMATVERSION)
+        )
     if version not in LESBARE_VERSIONEN:
         lesbar = ", ".join(str(v) for v in LESBARE_VERSIONEN)
         raise ProjektdateiFehler(

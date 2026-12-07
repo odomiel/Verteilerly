@@ -553,6 +553,9 @@ Das ist kein Verteilerly-Paket: This is not a Verteilerly package
 '{0} ist ungewoehnlich gross - das Paket wird nicht eingespielt': '{0} is unusually large - the
   package is not imported'
 Das ist keine Verteilerly-Projektdatei: This is not a Verteilerly project file
+? Diese Datei stammt aus einer neueren Verteilerly-Version (Formatversion {0}, diese Fassung liest bis {1}). Bitte Verteilerly aktualisieren, um sie zu öffnen.
+: This file comes from a newer Verteilerly version (format version {0}, this version reads up to {1}).
+  Please update Verteilerly to open it.
 'Formatversion {0} wird nicht unterstuetzt (lesbar: {1})': 'Format version {0} is not supported (readable:
   {1})'
 '{0} enthaelt kein Projekt': '{0} contains no project'

@@ -87,7 +87,9 @@ dialog itself or later through <b>Edit ▸ Save as template…</b>. It becomes a
 YAML file in the working folder and appears in the menu at once.</p>
 
 <p>Saving is done with <b>Ctrl+S</b> as <code>.vtly</code> — readable JSON
-with a format version; older versions are still read. When you close with
+with a format version; older versions are still read. A file from a
+<b>newer</b> Verteilerly version whose format version the program does not
+know yet is not opened; the message then says that an update helps. When you close with
 unsaved changes the program asks; the buttons are <i>Save</i>, <i>Discard</i>
 and <i>Cancel</i>. Older files are called <code>.vtly.json</code>; they can
 still be opened, and saving them keeps their name.</p>

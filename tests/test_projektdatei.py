@@ -252,6 +252,29 @@ class TestProjektdatei(unittest.TestCase):
         with self.assertRaises(ProjektdateiFehler):
             projektdatei.laden(self.pfad)
 
+    def test_eine_neuere_datei_sagt_dass_ein_update_hilft(self):
+        """Nicht "nicht unterstuetzt" - die Datei ist heil, das Programm alt."""
+        daten = projektdatei.als_dict(beispielprojekt())
+        daten["formatversion"] = projektdatei.FORMATVERSION + 1
+        self.pfad.write_text(json.dumps(daten), encoding="utf-8")
+        with self.assertRaises(ProjektdateiFehler) as fang:
+            projektdatei.laden(self.pfad)
+        meldung = str(fang.exception)
+        self.assertIn("neueren Verteilerly-Version", meldung)
+        self.assertIn("aktualisieren", meldung)
+        self.assertIn(str(projektdatei.FORMATVERSION + 1), meldung)
+
+    def test_eine_unsinnige_formatversion_bleibt_nicht_unterstuetzt(self):
+        """Kein Update-Hinweis fuer etwas, das keine neuere Fassung schrieb."""
+        for falsch in (0, -3, "12", None):
+            with self.subTest(formatversion=falsch):
+                daten = projektdatei.als_dict(beispielprojekt())
+                daten["formatversion"] = falsch
+                self.pfad.write_text(json.dumps(daten), encoding="utf-8")
+                with self.assertRaises(ProjektdateiFehler) as fang:
+                    projektdatei.laden(self.pfad)
+                self.assertNotIn("neueren", str(fang.exception))
+
     def test_speichern_laesst_bei_fehler_die_alte_datei_stehen(self):
         projektdatei.speichern(beispielprojekt(), self.pfad)
         vorher = self.pfad.read_text(encoding="utf-8")
