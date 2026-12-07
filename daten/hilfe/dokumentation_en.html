@@ -42,12 +42,13 @@ the frame, on the right the project data.</p>
 <li><b>Frame name</b> and <b>frame number</b> — they stand in the title block
 of every sheet and can be changed later under <i>Edit ▸ Project data</i>.</li>
 <li><b>Sheet template</b> — which sheet layout is to apply; changeable
-later. The choice also decides <b>which project-data fields stand on the
-right</b>: shown is what the title block of that template carries. A template
-without an <i>installation number</i> therefore leaves the field out — change
-the template and the list changes. The <i>document title</i> is always there:
+later. The choice also decides <b>which project-data fields on the right can be
+edited</b>: all of them are always shown, editable is what the title block of
+that template carries — the others are <b>greyed out</b>. A template without an
+<i>installation number</i> therefore greys the field out — change the template
+and what is free changes. The <i>document title</i> is always there:
 it names the PDF and heads the cover sheet, so it hangs on no title block. A
-field that is left out keeps a value from the defaults but is
+field that is greyed out keeps a value from the defaults but is
 <b>deselected</b> — it appears on no sheet until it is ticked again under
 <i>Edit ▸ Project data</i>.</li>
 <li><b>From template</b> — the supplied structures and the ones you stored
@@ -662,14 +663,15 @@ applies to every project.</p>
 <p><b>Edit ▸ Project data…</b> (Ctrl+B). What is here appears in the title
 block of every sheet.</p>
 
-<p><b>Shown are the fields of the sheet template in use</b> — the same
-selection as in the <i>New frame</i> dialog: what its title block does not
-carry is not offered for entry here. The <i>document title</i> is always
-there. Unlike when creating a frame, <b>nothing is deselected</b>: a field that
-this template does not carry keeps its content and its check mark as they were
-— another sheet template (<i>Settings ▸ Sheet template</i>) shows it
-again. <b>The cover sheet, too,</b> shows only these fields: what cannot be
-entered here stands on no sheet. If the <i>installation number</i> is to
+<p><b>All fields are shown, editable are those of the sheet template in
+use</b> — the same selection as in the <i>New frame</i> dialog: what its title
+block does not carry is <b>greyed out</b>, with its check mark and date button;
+<i>All</i> and <i>None</i> leave it alone as well. The <i>document title</i> is
+always free. Unlike when creating a frame, <b>nothing is deselected</b>: a
+greyed-out field keeps its content and its check mark as they were — another
+sheet template (<i>Settings ▸ Sheet template</i>) frees it again. <b>The cover
+sheet, too,</b> shows only the free fields: what is greyed out here stands on
+no sheet. If the <i>installation number</i> is to
 appear, for instance, it belongs in a block of the template's title block.</p>
 
 <p><b>Frame name and number</b> stand at the top. They cannot be deselected — a
@@ -1488,7 +1490,7 @@ frame template (<i>New frame ▸ Save as template</i>); there every bay may have
 its own size, and afterwards it is on offer in every project.</li>
 <li><b>Project data</b> — the same fields as for a new frame, prefilled with
 the defaults (<i>Edit ▸ Defaults for new frames</i>). They apply to every
-frame of the list; what the sheet template does not carry is not offered here
+frame of the list; what the sheet template does not carry is greyed out here
 and is deselected in every project. Fields of your own from the sheet template
 stand below them.</li>
 <li><b>Enclosures</b> — predefined files and whole folders that go

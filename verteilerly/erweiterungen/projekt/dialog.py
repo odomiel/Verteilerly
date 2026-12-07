@@ -273,7 +273,7 @@ class ProjektDialog(PassenderDialog):
         )
         self.blattvorlage = programm.blattvorlage()
         if self.blattvorlage is not None:
-            self.projektdaten.nur_diese_zeigen(briefkopffelder(self.blattvorlage))
+            self.projektdaten.nur_diese_bearbeiten(briefkopffelder(self.blattvorlage))
 
         # Die eigenen Felder der Blattvorlage: die Namen stehen dort, hier
         # werden sie gefuellt - fuer alle Verteiler gleich.

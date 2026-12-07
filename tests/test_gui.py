@@ -5673,9 +5673,9 @@ class TestProjektdatenDialog(unittest.TestCase):
         )
         dialog = ProjektdatenDialog(self.projekt, vorlage=blatt.gewaehlt("knapp"))
         felder = dialog.projektdaten
-        self.assertFalse(felder.form.isRowVisible(felder.zeilen["anlagennummer"]))
-        self.assertTrue(felder.form.isRowVisible(felder.zeilen["firma"]))
-        self.assertTrue(felder.form.isRowVisible(felder.zeilen["dokumenttitel"]))
+        self.assertFalse(felder.bearbeitbar("anlagennummer"))
+        self.assertTrue(felder.bearbeitbar("firma"))
+        self.assertTrue(felder.bearbeitbar("dokumenttitel"))
 
     def test_ein_verborgenes_feld_wird_hier_nicht_abgewaehlt(self):
         """Am offenen Verteiler stehen Werte, die niemand angefasst hat."""
@@ -5708,7 +5708,7 @@ class TestProjektdatenDialog(unittest.TestCase):
         )
         felder = dialog.projektdaten
         self.assertTrue(
-            all(felder.form.isRowVisible(z) for z in felder.zeilen.values())
+            all(felder.bearbeitbar(name) for name in felder.zeilen)
         )
 
     def test_in_den_vorgaben_gibt_es_keine_eigenen_felder(self):
@@ -5846,19 +5846,53 @@ class TestProjektdatenImNeuenVerteiler(unittest.TestCase):
         """»Knapp« hat keine Anlagen- und Kundennummer im Schriftfeld."""
         dialog = self._mit_blattvorlagen("knapp")
         felder = dialog.projektdaten
-        self.assertFalse(felder.form.isRowVisible(felder.zeilen["anlagennummer"]))
-        self.assertFalse(felder.form.isRowVisible(felder.zeilen["kundennummer"]))
-        self.assertTrue(felder.form.isRowVisible(felder.zeilen["firma"]))
+        self.assertFalse(felder.bearbeitbar("anlagennummer"))
+        self.assertFalse(felder.bearbeitbar("kundennummer"))
+        self.assertTrue(felder.bearbeitbar("firma"))
         # Der Dokumenttitel haengt nicht am Schriftfeld und gilt immer.
-        self.assertTrue(felder.form.isRowVisible(felder.zeilen["dokumenttitel"]))
+        self.assertTrue(felder.bearbeitbar("dokumenttitel"))
 
     def test_die_liste_folgt_der_wahl_der_blattvorlage(self):
         dialog = self._mit_blattvorlagen("standard")
         felder = dialog.projektdaten
-        self.assertTrue(felder.form.isRowVisible(felder.zeilen["anlagennummer"]))
+        self.assertTrue(felder.bearbeitbar("anlagennummer"))
         stelle = dialog.blattvorlagenwahl.findData("knapp")
         dialog.blattvorlagenwahl.setCurrentIndex(stelle)
-        self.assertFalse(felder.form.isRowVisible(felder.zeilen["anlagennummer"]))
+        self.assertFalse(felder.bearbeitbar("anlagennummer"))
+
+    def test_jedes_feld_steht_da_was_nicht_gefuehrt_ist_ausgegraut(self):
+        """Man sieht, was es gibt - bearbeiten laesst sich, was die Vorlage fuehrt."""
+        dialog = self._mit_blattvorlagen("knapp")
+        felder = dialog.projektdaten
+        self.assertTrue(
+            all(felder.form.isRowVisible(z) for z in felder.zeilen.values())
+        )
+        self.assertFalse(felder.felder["anlagennummer"].isEnabled())
+        self.assertFalse(felder.haken["anlagennummer"].isEnabled())
+        self.assertTrue(felder.felder["firma"].isEnabled())
+        self.assertTrue(felder.haken["firma"].isEnabled())
+
+    def test_ein_ausgegrautes_datumsfeld_sperrt_auch_seinen_knopf(self):
+        dialog = self._mit_blattvorlagen("knapp")
+        felder = dialog.projektdaten
+        gesperrt = [n for n in felder.datumsknoepfe if not felder.bearbeitbar(n)]
+        for name in gesperrt:
+            with self.subTest(feld=name):
+                self.assertFalse(felder.datumsknoepfe[name].isEnabled())
+
+    def test_alle_und_keine_lassen_ausgegraute_haken_stehen(self):
+        dialog = self._mit_blattvorlagen("knapp")
+        felder = dialog.projektdaten
+        vorher = felder.haken["anlagennummer"].isChecked()
+        felder.alle_haken(not vorher)
+        self.assertEqual(felder.haken["anlagennummer"].isChecked(), vorher)
+        self.assertEqual(felder.haken["firma"].isChecked(), not vorher)
+
+    def test_ein_wechsel_der_vorlage_gibt_das_feld_wieder_frei(self):
+        dialog = self._mit_blattvorlagen("knapp")
+        stelle = dialog.blattvorlagenwahl.findData("standard")
+        dialog.blattvorlagenwahl.setCurrentIndex(stelle)
+        self.assertTrue(dialog.projektdaten.felder["anlagennummer"].isEnabled())
 
     def test_ein_verborgenes_feld_behaelt_seinen_wert(self):
         """Eine andere Blattvorlage führt es vielleicht wieder."""
@@ -5880,7 +5914,7 @@ class TestProjektdatenImNeuenVerteiler(unittest.TestCase):
         dialog = self._dialog()
         felder = dialog.projektdaten
         self.assertTrue(
-            all(felder.form.isRowVisible(z) for z in felder.zeilen.values())
+            all(felder.bearbeitbar(name) for name in felder.zeilen)
         )
         self.assertEqual(felder.verborgene(), set())
 

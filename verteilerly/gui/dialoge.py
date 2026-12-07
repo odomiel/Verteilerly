@@ -527,16 +527,17 @@ class NeuerVerteilerDialog(PassenderDialog):
         return self.blattvorlagenwahl.currentData() or ""
 
     def _felder_anpassen(self, *_args) -> None:
-        """Zeigt die Projektdatenfelder der gewaehlten Blattvorlage.
+        """Gibt die Projektdatenfelder der gewaehlten Blattvorlage frei.
 
-        Wechselt die Wahl, wechselt die Liste; was verborgen wird, behaelt
-        seinen Inhalt - eine andere Vorlage fuehrt es vielleicht wieder.
+        Wechselt die Wahl, wechselt, was ausgegraut ist; ein ausgegrautes
+        Feld behaelt seinen Inhalt - eine andere Vorlage fuehrt es
+        vielleicht wieder.
         """
         kennung = self.blattvorlage()
         if not kennung:
-            self.projektdaten.nur_diese_zeigen(None)
+            self.projektdaten.nur_diese_bearbeiten(None)
             return
-        self.projektdaten.nur_diese_zeigen(
+        self.projektdaten.nur_diese_bearbeiten(
             briefkopffelder(self.blattvorlagen.gewaehlt(kennung))
         )
 
@@ -548,7 +549,7 @@ class NeuerVerteilerDialog(PassenderDialog):
         """Der neue Verteiler samt den hier eingetippten Projektdaten.
 
         Was diese Blattvorlage nicht fuehrt, ist auch **abgewaehlt**: das
-        Feld steht hier nicht zur Eingabe, also soll es auch auf keinem
+        Feld ist hier ausgegraut, also soll es auch auf keinem
         Blatt auftauchen - sonst zeigte das Deckblatt einen Wert aus den
         Vorgaben, den niemand sehen wollte. Der Inhalt bleibt erhalten und
         ist unter Bearbeiten ▸ Projektdaten wieder anzuhaken.
@@ -2079,21 +2080,34 @@ class ProjektdatenFelder(QGroupBox):
         aufbau.addLayout(self.schnell)
         self.setLayout(aufbau)
 
-    def nur_diese_zeigen(self, namen) -> None:
-        """Zeigt die genannten Felder und verbirgt die uebrigen.
+    def nur_diese_bearbeiten(self, namen) -> None:
+        """Gibt die genannten Felder frei und graut die uebrigen aus.
 
-        Verborgen ist nicht geloescht: Wert und Haken bleiben stehen, denn
-        eine andere Blattvorlage fuehrt das Feld vielleicht wieder. Wer
-        nichts angibt, bekommt alle - so war es, bevor die Blattvorlage
-        mitredete.
+        Gezeigt wird immer jedes Feld - man sieht, was es gibt, auch wenn
+        die gewaehlte Blattvorlage es nicht fuehrt. Ausgegraut ist nicht
+        geloescht: Wert und Haken bleiben stehen, denn eine andere
+        Blattvorlage fuehrt das Feld vielleicht wieder. Wer nichts angibt,
+        bekommt alle frei.
         """
-        gezeigt = set(namen) if namen is not None else set(self.zeilen)
+        frei = set(namen) if namen is not None else set(self.zeilen)
         for name, zeile in self.zeilen.items():
-            self.form.setRowVisible(zeile, name in gezeigt)
-        self._gezeigt = gezeigt
+            an = name in frei
+            feld = self.form.itemAt(zeile, QFormLayout.ItemRole.FieldRole).widget()
+            for teil in (self.haken[name], feld):
+                teil.setEnabled(an)
+            self.haken[name].setToolTip(
+                u("Ohne Haken bleibt der Inhalt erhalten, erscheint aber auf "
+                "keinem Blatt.") if an else
+                u("Die gewählte Blattvorlage führt dieses Feld nicht.")
+            )
+        self._gezeigt = frei
+
+    def bearbeitbar(self, name: str) -> bool:
+        """Ob die gewaehlte Blattvorlage dieses Feld fuehrt."""
+        return name in self._gezeigt
 
     def verborgene(self) -> set[str]:
-        """Die Felder, die diese Blattvorlage nicht fuehrt."""
+        """Die Felder, die diese Blattvorlage nicht fuehrt - ausgegraut."""
         return {name for name in self.zeilen if name not in self._gezeigt}
 
     def zusatz(self, feld: QWidget) -> None:
@@ -2138,8 +2152,10 @@ class ProjektdatenFelder(QGroupBox):
         return feld
 
     def alle_haken(self, an: bool) -> None:
-        for haken in self.haken.values():
-            haken.setChecked(an)
+        """Alle freigegebenen Haken - ausgegraute bleiben, wie sie sind."""
+        for name, haken in self.haken.items():
+            if self.bearbeitbar(name):
+                haken.setChecked(an)
 
     def datum_einsetzen(self, feld: str, datum: str = "") -> str:
         """Traegt in *dieses* Datumsfeld ein Datum ein - heute, wenn keines kommt.
@@ -2350,7 +2366,7 @@ class ProjektdatenDialog(PassenderDialog):
         # die niemand gebeten hat. In den Vorgaben gilt keine Vorlage: sie
         # gelten fuer jeden naechsten Verteiler.
         if vorlage is not None and not vorgaben:
-            projektdaten.nur_diese_zeigen(briefkopffelder(vorlage))
+            projektdaten.nur_diese_bearbeiten(briefkopffelder(vorlage))
         self.projektdaten = projektdaten
         # Die Tests und der Rest des Dialogs greifen weiter direkt zu.
         self.felder = projektdaten.felder
