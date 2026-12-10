@@ -226,6 +226,22 @@ class Uebersicht(QWidget):
         menue.addSeparator()
         menue.addMenu(self._entfernenmenue(menue, leiste, da))
         menue.exec(ereignis.globalPos())
+        self.kuerzel_freigeben()
+
+    def kuerzel_freigeben(self) -> None:
+        """Nach dem Menue gelten die Kuerzel wieder ueberall.
+
+        Das Ausgrauen gilt der Stelle, an der das Menue aufging. Eine
+        ausgegraute ``QAction`` loest aber auch ihr Kuerzel nicht mehr
+        aus - nach einem Rechtsklick auf eine freie Stelle blieb Strg+C
+        sonst tot, und Strg+V nach einem Rechtsklick mit leerer Ablage.
+        Was an der Stelle nicht geht, faengt ``_ablage_melden`` bzw. das
+        Fenster ab.
+        """
+        for handlung in (
+            self.aktion_ausschneiden, self.aktion_kopieren, self.aktion_einfuegen
+        ):
+            handlung.setEnabled(True)
 
     def _restleitungsmenue(self, eltern, leiste: int, da: int) -> QMenu:
         """Die gekuerzten Leitungen - ein Druck legt hier auf."""

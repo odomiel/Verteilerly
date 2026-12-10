@@ -1055,6 +1055,55 @@ class TestLeitungsZwischenablage(unittest.TestCase):
         uebersicht.menue_auffrischen(None)
         self.assertTrue(uebersicht.aktion_einfuegen.isEnabled())
 
+    def test_nach_dem_menue_gelten_die_kuerzel_wieder(self):
+        """Ein ausgegrauter Eintrag loest auch sein Kuerzel nicht aus."""
+        uebersicht = self.fenster.uebersicht
+        uebersicht.menue_auffrischen(None)
+        uebersicht.kuerzel_freigeben()
+        for handlung in (
+            uebersicht.aktion_ausschneiden,
+            uebersicht.aktion_kopieren,
+            uebersicht.aktion_einfuegen,
+        ):
+            self.assertTrue(handlung.isEnabled())
+
+    def test_strg_c_und_strg_v_nach_einem_klick_auf_das_kabel(self):
+        """Der Klick setzt die Marke der Tabelle, laesst aber den Fokus da.
+
+        Mit dem Fokus in der Tabelle kopierte Strg+C Zellen statt der
+        Leitung - die Kuerzel der Uebersicht gelten nur fuer sie selbst.
+        """
+        from PySide6.QtTest import QTest
+
+        self.fenster.show()
+        self.fenster.activateWindow()
+        ANWENDUNG.processEvents()
+        uebersicht = self.fenster.uebersicht
+        strg = Qt.KeyboardModifier.ControlModifier
+        # QTest.keyClick mit Strg laesst die Anwendung offscreen glauben,
+        # Strg sei noch gedrueckt - der naechste Test waehlte dann
+        # Zellen hinzu, statt sie zu ersetzen. Ein Druck auf Strg selbst
+        # loest es wieder.
+        self.addCleanup(QTest.keyClick, uebersicht, Qt.Key.Key_Control)
+        QTest.mouseClick(
+            uebersicht, Qt.MouseButton.LeftButton,
+            pos=uebersicht._zellrechteck(1, 2).center(),
+        )
+        ANWENDUNG.processEvents()
+        self.assertIs(ANWENDUNG.focusWidget(), uebersicht)
+        # Die Marke springt trotzdem an den Anfang des Kabels.
+        marke = self.fenster.leistenansicht.tabelle.currentIndex()
+        self.assertEqual((marke.row(), marke.column()), (0, SPALTE_BEZEICHNUNG))
+
+        QTest.keyClick(uebersicht, Qt.Key.Key_C, strg)
+        self.assertIsNotNone(self.fenster._kabelablage)
+        QTest.mouseClick(
+            uebersicht, Qt.MouseButton.LeftButton,
+            pos=uebersicht._zellrechteck(2, 1).center(),
+        )
+        QTest.keyClick(uebersicht, Qt.Key.Key_V, strg)
+        self.assertEqual(self._plaetze()["Halle Ost (Kopie)"], (2, 1))
+
 
 class TestEnterSpringtWeiter(unittest.TestCase):
     """Enter schließt die Eingabe und geht eine Zeile tiefer."""

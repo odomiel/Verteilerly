@@ -1956,11 +1956,15 @@ class LeistenAnsicht(QWidget):
         if stelle >= 0:
             self.auswahl.setCurrentIndex(stelle)
 
-    def stelle_zeigen(self, adresse: Aderadresse, feld: str = "") -> bool:
+    def stelle_zeigen(
+        self, adresse: Aderadresse, feld: str = "", fokus: bool = True
+    ) -> bool:
         """Schaltet auf die Leiste und stellt die Marke auf die Zelle.
 
         Gebraucht wird das von der Suche: eine Fundstelle ist erst dann
-        gefunden, wenn sie auch vor Augen steht.
+        gefunden, wenn sie auch vor Augen steht. ``fokus=False`` laesst
+        den Fokus, wo er ist - die Uebersicht braucht ihn fuer ihre
+        eigenen Kuerzel (Strg+C/Strg+V an der Leitung).
         """
         self.leiste_zeigen(adresse.leiste)
         if self.modell.leiste_nr != adresse.leiste:
@@ -1971,7 +1975,8 @@ class LeistenAnsicht(QWidget):
             return False
         self.tabelle.setCurrentIndex(index)
         self.tabelle.scrollTo(index)
-        self.tabelle.setFocus()
+        if fokus:
+            self.tabelle.setFocus()
         return True
 
     def _kabelbloecke_spannen(self) -> None:

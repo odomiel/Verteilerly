@@ -1153,8 +1153,13 @@ class Hauptfenster(QMainWindow):
             # Wer ein Kabel anklickt, will seine Adern bearbeiten: die
             # Marke springt auf die erste Doppelader, die es auf dieser
             # Leiste belegt - nicht auf die angeklickte Zelle. Ueber
-            # mehrere Leisten hinweg zaehlt die angeklickte.
-            self.leistenansicht.stelle_zeigen(Aderadresse(leiste, erste, "a"))
+            # mehrere Leisten hinweg zaehlt die angeklickte. Der Fokus
+            # bleibt in der Uebersicht: dort haengen Strg+C und Strg+V
+            # an der Leitung, und mit dem Fokus in der Tabelle kopierten
+            # sie Zellen statt des Kabels.
+            self.leistenansicht.stelle_zeigen(
+                Aderadresse(leiste, erste, "a"), fokus=False
+            )
         else:
             self.leistenansicht.leiste_zeigen(leiste)
         if kabel is not None:
