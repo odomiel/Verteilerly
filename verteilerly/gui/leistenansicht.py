@@ -810,6 +810,18 @@ class EingabeDelegat(QStyledItemDelegate):
         )
         return links, rechts
 
+    def haelfte_bei(self, index, kasten: QRect, x: int) -> int | None:
+        """Welches Feld einer geteilten Zelle bei ``x`` liegt - 0 links, 1 rechts.
+
+        Gerechnet wie beim Zeichnen; ``None`` heisst: die Zelle ist
+        nicht geteilt.
+        """
+        teilung = self._teilung(index)
+        if teilung is None:
+            return None
+        _links, rechts = self._haelften(kasten.adjusted(4, 0, -4, 0), teilung.anteil)
+        return 1 if x >= rechts.left() - LUFT_ZWISCHEN_FELDERN // 2 else 0
+
     @staticmethod
     def umbruchflaggen(text: str, breite: int, metrik) -> int:
         """Wie der Kabelname umbrochen wird.
@@ -1538,11 +1550,81 @@ class LeistenAnsicht(QWidget):
         self.zellenmenue_auffrischen()
         menue = QMenu(self)
         menue.addActions(self.zellenmenue_aktionen)
+        # Auf einer geteilten Zelle: nur das Feld unter der Maus.
+        haelfte = (
+            self.delegat.haelfte_bei(
+                unter_der_maus, self.tabelle.visualRect(unter_der_maus),
+                stelle.x(),
+            )
+            if unter_der_maus.isValid() else None
+        )
+        if haelfte is not None:
+            menue.addSeparator()
+            for handlung in self.feldaktionen(unter_der_maus, haelfte):
+                handlung.setParent(menue)
+                menue.addAction(handlung)
         # Vorlagen nur dort, wo sie hingehoeren: im Rangierfeld.
         if unter_der_maus.isValid() and unter_der_maus.column() in RANGIERSPALTEN:
             menue.addSeparator()
             menue.addMenu(self.vorlagenmenue(unter_der_maus))
         menue.exec(self.tabelle.viewport().mapToGlobal(stelle))
+
+    def feldaktionen(self, index, haelfte: int) -> list:
+        """Kopieren und Einfuegen fuer **ein** Feld einer geteilten Zelle.
+
+        Steht neben dem Zeigen des Menues, damit es sich pruefen laesst,
+        ohne ein Menue aufzumachen.
+        """
+        name = u("linke Feld") if haelfte == 0 else u("rechte Feld")
+        kopieren = QAction(u("Nur das {0} kopieren").format(name), self)
+        kopieren.triggered.connect(
+            lambda _an=False, stelle=QPersistentModelIndex(index):
+            self.feld_kopieren(QModelIndex(stelle), haelfte)
+        )
+        einfuegen = QAction(u("In das {0} einfügen").format(name), self)
+        einfuegen.setEnabled(
+            not self.modell.schreibgeschuetzt
+            and bool(QApplication.clipboard().text())
+        )
+        einfuegen.triggered.connect(
+            lambda _an=False, stelle=QPersistentModelIndex(index):
+            self.feld_einfuegen(QModelIndex(stelle), haelfte)
+        )
+        return [kopieren, einfuegen]
+
+    def feldtext(self, index, haelfte: int) -> str:
+        """Was in diesem Feld einer geteilten Zelle steht."""
+        if haelfte == 0:
+            return str(index.data(Qt.ItemDataRole.EditRole) or "")
+        teilung = self.modell.teilung(index)
+        return teilung.text if teilung is not None else ""
+
+    def feld_kopieren(self, index, haelfte: int) -> None:
+        """Legt nur dieses Feld ab - als schlichten Text.
+
+        Ohne eigene Fracht: eingefuegt wird es ueberall als Text, in eine
+        andere geteilte Zelle also ins linke Feld - oder mit *In das
+        rechte Feld einfügen* ins rechte.
+        """
+        if index.isValid():
+            QApplication.clipboard().setText(self.feldtext(index, haelfte))
+
+    def feld_einfuegen(self, index, haelfte: int) -> bool:
+        """Setzt den Text der Ablage in dieses Feld - das andere bleibt.
+
+        Mehrere kopierte Zellen kommen hintereinander hinein, getrennt
+        durch Leerzeichen: ein Feld hat nur eine Zeile.
+        """
+        if not index.isValid() or self.modell.schreibgeschuetzt:
+            return False
+        if self.modell.teilung(index) is None:
+            return False
+        text = " ".join(
+            QApplication.clipboard().text().split()
+        )
+        if haelfte == 0:
+            return bool(self.modell.setData(index, text, Qt.ItemDataRole.EditRole))
+        return self.modell.zweittext_setzen(index, text)
 
     def vorlagenmenue(self, index) -> QMenu:
         """Das Untermenue *Vorlagen* fuer ein Rangierfeld.

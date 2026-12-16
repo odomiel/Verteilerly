@@ -177,6 +177,99 @@ class TestSchmaleLeistenansicht(unittest.TestCase):
         self.assertLessEqual(ansicht.minimumSizeHint().width(), max(noetig, SCHMALSTENS))
 
 
+class TestFeldEinzelnKopieren(unittest.TestCase):
+    """Ein Feld einer geteilten Zelle für sich kopieren und einfügen."""
+
+    def setUp(self):
+        from verteilerly.gui.leistenansicht import LeistenAnsicht
+        from verteilerly.modell import Zellenteilung
+
+        self.ansicht = LeistenAnsicht()
+        bauteil_zurueckgeben(self, self.ansicht)
+        self.verteiler = Verteiler.aus_geometrie(1, 2, 10)
+        self.ansicht.verteiler_setzen(self.verteiler)
+        self.ansicht.leiste_zeigen(1)
+        self.ansicht.resize(900, 600)
+        self.erste = self.verteiler.leiste(1).stift(1).ader("a")
+        self.zweite = self.verteiler.leiste(1).stift(2).ader("a")
+        self.erste.bezeichnung = "Melder 1"
+        self.erste.teilung_setzen("bezeichnung", Zellenteilung(40, "Nst. 42"))
+        self.zweite.bezeichnung = "Sirene"
+        self.zweite.teilung_setzen("bezeichnung", Zellenteilung(40, "alt"))
+        self.modell = self.ansicht.modell
+
+    def _zelle(self, zeile):
+        """Die Bezeichnung der a-Ader dieser Doppelader."""
+        for z in range(self.modell.rowCount()):
+            index = self.modell.index(z, SPALTE_BEZEICHNUNG)
+            if self.modell._ader_zu(index) is (self.erste, self.zweite)[zeile]:
+                return index
+        raise AssertionError("Zeile nicht gefunden")
+
+    def test_die_haelfte_unter_der_maus(self):
+        from PySide6.QtCore import QRect
+
+        index = self._zelle(0)
+        kasten = QRect(0, 0, 200, 20)
+        delegat = self.ansicht.delegat
+        self.assertEqual(delegat.haelfte_bei(index, kasten, 10), 0)
+        self.assertEqual(delegat.haelfte_bei(index, kasten, 190), 1)
+        ungeteilt = self.modell.index(index.row(), SPALTE_FARBE)
+        self.assertIsNone(delegat.haelfte_bei(ungeteilt, kasten, 10))
+
+    def test_das_rechte_feld_allein_kopieren(self):
+        from PySide6.QtWidgets import QApplication
+
+        self.ansicht.feld_kopieren(self._zelle(0), 1)
+        self.assertEqual(QApplication.clipboard().text(), "Nst. 42")
+        self.ansicht.feld_kopieren(self._zelle(0), 0)
+        self.assertEqual(QApplication.clipboard().text(), "Melder 1")
+
+    def test_ins_rechte_feld_einfuegen_laesst_das_linke_stehen(self):
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText("Nst. 7")
+        self.assertTrue(self.ansicht.feld_einfuegen(self._zelle(1), 1))
+        self.assertEqual(self.zweite.teilung("bezeichnung").text, "Nst. 7")
+        self.assertEqual(self.zweite.bezeichnung, "Sirene")
+
+    def test_ins_linke_feld_einfuegen_laesst_das_rechte_stehen(self):
+        from PySide6.QtWidgets import QApplication
+
+        self.ansicht.feld_kopieren(self._zelle(0), 0)
+        self.assertTrue(self.ansicht.feld_einfuegen(self._zelle(1), 0))
+        self.assertEqual(self.zweite.bezeichnung, "Melder 1")
+        self.assertEqual(self.zweite.teilung("bezeichnung").text, "alt")
+
+    def test_mehrere_zellen_kommen_in_eine_zeile(self):
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText("a\tb\nc")
+        self.ansicht.feld_einfuegen(self._zelle(1), 1)
+        self.assertEqual(self.zweite.teilung("bezeichnung").text, "a b c")
+
+    def test_das_menue_bietet_es_nur_auf_geteilten_zellen(self):
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText("x")
+        kopieren, einfuegen = self.ansicht.feldaktionen(self._zelle(0), 1)
+        self.assertIn("rechte", kopieren.text())
+        self.assertTrue(einfuegen.isEnabled())
+        kopieren.trigger()
+        self.assertEqual(QApplication.clipboard().text(), "Nst. 42")
+
+    def test_schreibgeschuetzt_wird_nichts_eingefuegt(self):
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText("neu")
+        self.ansicht.schreibschutz_setzen(True)
+        self.addCleanup(self.ansicht.schreibschutz_setzen, False)
+        _kopieren, einfuegen = self.ansicht.feldaktionen(self._zelle(1), 1)
+        self.assertFalse(einfuegen.isEnabled())
+        self.assertFalse(self.ansicht.feld_einfuegen(self._zelle(1), 1))
+        self.assertEqual(self.zweite.teilung("bezeichnung").text, "alt")
+
+
 class TestZelleTeilen(unittest.TestCase):
     """Knopf und Prozentfeld für zwei Beschriftungsfelder."""
 
