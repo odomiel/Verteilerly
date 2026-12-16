@@ -339,7 +339,7 @@ class TestFeldauswahl(unittest.TestCase):
         """Sie gehören seit Fassung 10 der Blattvorlage."""
         daten = projektdatei.als_dict(beispielprojekt())
         self.assertNotIn("eigene_felder_auf", daten)
-        self.assertEqual(daten["formatversion"], projektdatei.FORMATVERSION)
+        self.assertEqual(daten["formatversion"], 11)
 
     def test_eigene_beschriftungen_kommen_zurueck(self):
         """Das eigene Wort steht in der Projektdatei."""
@@ -421,7 +421,8 @@ class TestAeltereDateien(unittest.TestCase):
     def test_geschrieben_wird_die_neue_fassung(self):
         projekt = projektdatei.laden(self.ziel)
         neu = projektdatei.als_dict(projekt)
-        self.assertEqual(neu["formatversion"], projektdatei.FORMATVERSION)
+        # Ohne zweiten Vermerk die Fassung 11 - siehe TestZweiVermerke.
+        self.assertEqual(neu["formatversion"], 11)
         self.assertIn("buchten", neu["verteiler"])
         self.assertNotIn("reihen", neu["verteiler"])
 
@@ -469,3 +470,46 @@ class TestLeistenschreibweise(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestZweiVermerke(unittest.TestCase):
+    """Beide Rangierfelder einer Ader mit einem Vermerk."""
+
+    def _projekt(self):
+        projekt = beispielprojekt()
+        projekt.verteiler.vermerke_setzen(
+            Aderadresse.parse("1 2a"), ["direkt", "12k"]
+        )
+        return projekt
+
+    def test_beide_kommen_zurueck(self):
+        zurueck = projektdatei.aus_dict(projektdatei.als_dict(self._projekt()))
+        ader = zurueck.verteiler.ader(Aderadresse.parse("1 2a"))
+        self.assertEqual((ader.vermerk, ader.vermerk2), ("direkt", "12k"))
+
+    def test_fassung_12_nur_mit_zweitem_vermerk(self):
+        """Sonst oeffnen aeltere Programme die Datei weiter."""
+        self.assertEqual(
+            projektdatei.als_dict(self._projekt())["formatversion"], 12
+        )
+        self.assertEqual(
+            projektdatei.als_dict(beispielprojekt())["formatversion"], 11
+        )
+
+    def test_zwei_vermerke_und_eine_rangierung_werden_abgewiesen(self):
+        daten = projektdatei.als_dict(self._projekt())
+        daten["verteiler"]["rangierungen"] = [
+            {"von": "1 2a", "nach": "1 5b"}
+        ]
+        with self.assertRaises(projektdatei.ProjektdateiFehler):
+            projektdatei.aus_dict(daten)
+
+    def test_ein_einzelner_zweiter_rueckt_vor(self):
+        daten = projektdatei.als_dict(self._projekt())
+        for stift in daten["verteiler"]["buchten"][0]["leisten"][0]["stifte"]:
+            if stift["nummer"] == 2:
+                del stift["a"]["vermerk"]
+        ader = projektdatei.aus_dict(daten).verteiler.ader(
+            Aderadresse.parse("1 2a")
+        )
+        self.assertEqual((ader.vermerk, ader.vermerk2), ("12k", ""))

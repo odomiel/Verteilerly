@@ -34,7 +34,7 @@ from .modell import (
 from .sprachen import u
 
 DATEIKENNUNG = "verteilerly-projekt"
-FORMATVERSION = 11
+FORMATVERSION = 12
 # Fassung 1 nannte die Buchten noch Reihen, Fassung 2 kannte noch keine
 # abgewaehlten Felder, Fassung 3 noch keinen Vermerk im Rangierfeld,
 # Fassung 4 noch keine Wahl der Blattarten fuer die eigenen Felder,
@@ -43,10 +43,13 @@ FORMATVERSION = 11
 # noch keine Leisten mit Buchstaben, und bis Fassung 9 stand die Wahl der
 # Blattarten fuer die eigenen Felder am Projekt - seither in der
 # Blattvorlage, und ``eigene_felder_auf`` wird beim Lesen uebergangen.
-# Fassung 10 kannte noch keine umgekehrte Verteilerbelegung.
-# Solche Dateien werden weiter gelesen; geschrieben wird immer die neue
-# Fassung.
-LESBARE_VERSIONEN = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+# Fassung 10 kannte noch keine umgekehrte Verteilerbelegung, Fassung 11
+# noch keinen zweiten Vermerk je Ader (``vermerk2``).
+# Solche Dateien werden weiter gelesen. Geschrieben wird die neue Fassung -
+# ausser bei Fassung 12: sie steht nur in der Datei, wenn eine Ader
+# wirklich zwei Vermerke traegt (``_noetige_version``), damit aeltere
+# Programme alle uebrigen Dateien weiter oeffnen.
+LESBARE_VERSIONEN = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
 
 
 class ProjektdateiFehler(ModellFehler):
@@ -61,7 +64,7 @@ class ProjektdateiFehler(ModellFehler):
 def _ader_raus(ader: Ader) -> dict[str, Any]:
     daten = {"seite": ader.seite}
     # Leere Felder werden weggelassen, damit die Datei lesbar bleibt.
-    for feld in ("farbe", "bezeichnung", "bemerkung", "vermerk"):
+    for feld in ("farbe", "bezeichnung", "bemerkung", "vermerk", "vermerk2"):
         wert = getattr(ader, feld)
         if wert:
             daten[feld] = wert
@@ -139,10 +142,24 @@ def _verteiler_raus(verteiler: Verteiler) -> dict[str, Any]:
     }
 
 
+def _noetige_version(projekt: Projekt) -> int:
+    """Die kleinste Fassung, die diese Datei braucht - 11 oder 12.
+
+    Fassung 12 bringt nur den zweiten Vermerk. Ohne ihn bleibt es bei
+    11, und Verteilerly-Fassungen von vor dem zweiten Vermerk oeffnen die
+    Datei weiter.
+    """
+    for leiste in projekt.verteiler.alle_leisten:
+        for stift in leiste.stifte:
+            if stift.a.vermerk2 or stift.b.vermerk2:
+                return FORMATVERSION
+    return 11
+
+
 def als_dict(projekt: Projekt) -> dict[str, Any]:
     daten: dict[str, Any] = {
         "dateikennung": DATEIKENNUNG,
-        "formatversion": FORMATVERSION,
+        "formatversion": _noetige_version(projekt),
         "briefkopf": dict(projekt.briefkopf),
         "eigene_felder": dict(projekt.eigene_felder),
         # Abgewaehlte Felder behalten ihren Inhalt - nur die Auswahl wird
@@ -189,7 +206,8 @@ def _ader_rein(daten: dict[str, Any], seite: str) -> Ader:
         farbe=daten.get("farbe", ""),
         bezeichnung=daten.get("bezeichnung", ""),
         bemerkung=daten.get("bemerkung", ""),
-        vermerk=daten.get("vermerk", ""),
+        vermerk=daten.get("vermerk", "") or daten.get("vermerk2", ""),
+        vermerk2=daten.get("vermerk2", "") if daten.get("vermerk") else "",
         vermerk_zuerst=bool(daten.get("vermerk_zuerst")),
         stile={
             feld: Textstil.aus_dict(wert)
@@ -335,6 +353,19 @@ def _pruefen(verteiler: Verteiler) -> None:
                     u("{0} traegt mehr als {1} Rangierungen").format(
                         ende, MAX_RANGIERUNGEN_JE_ADER)
                 )
+
+    # Zwei Vermerke fuellen beide Rangierfelder - fuer ein Ziel ist
+    # dann keines mehr frei.
+    for leiste in verteiler.alle_leisten:
+        for stift in leiste.stifte:
+            for seite in ("a", "b"):
+                if not stift.ader(seite).vermerk2:
+                    continue
+                if belegt.get((leiste.nummer, stift.nummer, seite)):
+                    raise ProjektdateiFehler(
+                        u("{0} traegt zwei Vermerke und dazu eine Rangierung").format(
+                            Aderadresse(leiste.nummer, stift.nummer, seite))
+                    )
 
 
 def aus_dict(daten: dict[str, Any]) -> Projekt:

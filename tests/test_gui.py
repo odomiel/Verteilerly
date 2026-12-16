@@ -1459,14 +1459,43 @@ class TestLeistenModell(unittest.TestCase):
             self.v.ziele_von(Aderadresse(3, 2, "a")), [Aderadresse(1, 1, "a")]
         )
 
-    def test_zweiter_vermerk_wird_abgewiesen(self):
-        gemeldet = []
-        self.m.fehler_gemeldet.connect(gemeldet.append)
+    def test_zwei_vermerke_in_beiden_feldern(self):
+        self.m.vorlagen_setzen(["extern", "direkt"])
+        self.assertTrue(self._setzen(0, SPALTE_RANGIERUNG, "extern"))
+        self.assertTrue(self._setzen(0, SPALTE_RANGIERUNG_2, "direkt"))
+        self.assertEqual(self._text(0, SPALTE_RANGIERUNG), "extern")
+        self.assertEqual(self._text(0, SPALTE_RANGIERUNG_2), "direkt")
+        ader = self.v.ader(Aderadresse(1, 1, "a"))
+        self.assertEqual((ader.vermerk, ader.vermerk2), ("extern", "direkt"))
+        self.assertEqual(self.v.rangierungen, [])
+
+    def test_ein_vermerk_allein_rueckt_nach_vorn(self):
+        """Wie ein einzelnes Ziel; das zweite Feld nimmt dann den zweiten."""
+        self.m.vorlagen_setzen(["extern", "direkt"])
+        self._setzen(0, SPALTE_RANGIERUNG_2, "direkt")
+        self.assertEqual(self._text(0, SPALTE_RANGIERUNG), "direkt")
+        self._setzen(0, SPALTE_RANGIERUNG_2, "extern")
+        self.assertEqual(self._text(0, SPALTE_RANGIERUNG), "direkt")
+        self.assertEqual(self._text(0, SPALTE_RANGIERUNG_2), "extern")
+
+    def test_einen_von_zwei_vermerken_leeren(self):
         self.m.vorlagen_setzen(["extern", "direkt"])
         self._setzen(0, SPALTE_RANGIERUNG, "extern")
-        self.assertFalse(self._setzen(0, SPALTE_RANGIERUNG_2, "direkt"))
-        self.assertEqual(self._text(0, SPALTE_RANGIERUNG_2), "")
-        self.assertTrue(gemeldet)
+        self._setzen(0, SPALTE_RANGIERUNG_2, "direkt")
+        self.assertTrue(self._setzen(0, SPALTE_RANGIERUNG, ""))
+        ader = self.v.ader(Aderadresse(1, 1, "a"))
+        self.assertEqual((ader.vermerk, ader.vermerk2), ("direkt", ""))
+
+    def test_neben_zwei_vermerken_ist_kein_ziel_frei(self):
+        """Ein Ziel ersetzt den Vermerk in seinem Feld."""
+        self.m.vorlagen_setzen(["extern", "direkt"])
+        self._setzen(0, SPALTE_RANGIERUNG, "extern")
+        self._setzen(0, SPALTE_RANGIERUNG_2, "direkt")
+        self.assertTrue(self._setzen(0, SPALTE_RANGIERUNG_2, "3 2a"))
+        self.assertEqual(self._text(0, SPALTE_RANGIERUNG), "extern")
+        self.assertEqual(self._text(0, SPALTE_RANGIERUNG_2), "3 2a")
+        ader = self.v.ader(Aderadresse(1, 1, "a"))
+        self.assertEqual((ader.vermerk, ader.vermerk2), ("extern", ""))
 
     def test_vermerk_leeren_laesst_das_ziel_stehen(self):
         self.m.vorlagen_setzen(["extern"])

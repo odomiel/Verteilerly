@@ -302,6 +302,30 @@ class TestVermerk(unittest.TestCase):
         self.v.vermerk_setzen(self.a, "extern")
         self.assertEqual(self.v.ader(self.b).vermerk, "")
 
+    def test_zwei_vermerke_fuellen_beide_felder(self):
+        self.v.vermerke_setzen(self.a, ["direkt", "12k"])
+        self.assertEqual(self.v.rangiereintraege(self.a), ["direkt", "12k"])
+        self.assertEqual(self.v.rangierfeld(self.a), "direkt   12k")
+
+    def test_zwei_vermerke_neben_einem_ziel_gehen_nicht(self):
+        self.v.rangierung_anlegen(self.a, self.b)
+        with self.assertRaises(ModellFehler):
+            self.v.vermerke_setzen(self.a, ["direkt", "12k"])
+        self.assertEqual(self.v.ader(self.a).vermerk2, "")
+
+    def test_ein_einzelner_vermerk_raeumt_den_zweiten(self):
+        self.v.vermerke_setzen(self.a, ["direkt", "12k"])
+        self.v.vermerk_setzen(self.a, "defekt")
+        self.assertEqual(self.v.rangiereintraege(self.a), ["defekt"])
+
+    def test_fremde_vermerke_sehen_auch_den_zweiten(self):
+        from verteilerly.modell import Projekt, fremde_vermerke
+
+        self.v.vermerke_setzen(self.a, ["direkt", "zur Wand"])
+        self.assertEqual(
+            fremde_vermerke(Projekt(verteiler=self.v), ["direkt"]), ["zur Wand"]
+        )
+
     def test_ohne_freies_feld_wird_abgewiesen(self):
         self.v.rangierung_anlegen(self.a, self.b)
         self.v.rangierung_anlegen(self.a, Aderadresse.parse("4 5b"))

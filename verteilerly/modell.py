@@ -116,10 +116,11 @@ def fremde_vermerke(projekt, vorlagen) -> list[str]:
     for leiste in projekt.verteiler.alle_leisten:
         for stift in leiste.stifte:
             for seite in ("a", "b"):
-                vermerk = stift.ader(seite).vermerk.strip()
-                if vermerk and vermerk.casefold() not in bekannt:
-                    if vermerk not in gefunden:
-                        gefunden.append(vermerk)
+                ader = stift.ader(seite)
+                for vermerk in (ader.vermerk.strip(), ader.vermerk2.strip()):
+                    if vermerk and vermerk.casefold() not in bekannt:
+                        if vermerk not in gefunden:
+                            gefunden.append(vermerk)
     return gefunden
 
 
@@ -346,7 +347,8 @@ class Ader:
     Verteiler, damit beide Enden nicht auseinanderlaufen koennen.
     Der ``vermerk`` dagegen gehoert der einzelnen Ader: er steht im
     Rangierfeld, meint aber kein Ziel im Verteiler und wird darum auch
-    nicht gespiegelt.
+    nicht gespiegelt. Stehen in **beiden** Rangierfeldern Vermerke,
+    traegt ``vermerk2`` den zweiten - dann hat die Ader kein Ziel.
     """
 
     seite: str
@@ -358,6 +360,8 @@ class Ader:
     # spraenge er beim Eintragen eines Ziels ins erste Feld - die Eintraege
     # sollen ihre Plaetze behalten.
     vermerk_zuerst: bool = False
+    # Der Vermerk im zweiten Rangierfeld, wenn auch das erste einen traegt.
+    vermerk2: str = ""
     # Textstil je Spalte - nur, was von der Blattvorlage abweicht.
     stile: dict[str, Textstil] = field(default_factory=dict)
     # Geteilte Zellen je Spalte.
@@ -1370,21 +1374,34 @@ class Verteiler:
     def vermerk_setzen(
         self, adresse: Aderadresse, text: str, zuerst: bool = False
     ) -> None:
-        """Setzt den Freitext dieser Ader - oder loescht ihn.
+        """Setzt **einen** Vermerk dieser Ader - oder loescht ihn.
 
-        Ein Vermerk belegt eines der beiden Rangierfelder. Traegt die Ader
-        schon zwei Rangierungen, ist kein Feld mehr frei; dann wird
-        abgewiesen, statt den Vermerk stillschweigend zu verschlucken.
-        ``zuerst`` haelt fest, ob er vor oder hinter den Zielen steht.
+        Ein zweiter, der vorher dastand, faellt weg; fuer zwei gibt es
+        ``vermerke_setzen``.
         """
-        text = text.strip()
-        if text and len(self.ziele_von(adresse)) >= MAX_RANGIERUNGEN_JE_ADER:
+        self.vermerke_setzen(adresse, [text], zuerst=zuerst)
+
+    def vermerke_setzen(
+        self, adresse: Aderadresse, texte: list[str], zuerst: bool = False
+    ) -> None:
+        """Setzt die Vermerke dieser Ader - keinen, einen oder zwei.
+
+        Jeder Vermerk belegt eines der beiden Rangierfelder, ein Ziel
+        ebenso. Was zusammen nicht in die zwei Felder geht, wird
+        abgewiesen, statt stillschweigend verschluckt zu werden.
+        ``zuerst`` haelt bei einem Vermerk fest, ob er vor oder hinter
+        dem Ziel steht.
+        """
+        texte = [t.strip() for t in texte if t.strip()]
+        ziele = len(self.ziele_von(adresse))
+        if texte and ziele + len(texte) > MAX_RANGIERUNGEN_JE_ADER:
             raise ModellFehler(
-                u("{0} traegt bereits {1} Rangierungen - fuer einen Vermerk ist kein Feld frei").format(adresse, MAX_RANGIERUNGEN_JE_ADER)
+                u("{0} traegt bereits {1} Rangierungen - fuer einen Vermerk ist kein Feld frei").format(adresse, ziele)
             )
         ader = self.ader(adresse)
-        ader.vermerk = text
-        ader.vermerk_zuerst = bool(text) and zuerst
+        ader.vermerk = texte[0] if texte else ""
+        ader.vermerk2 = texte[1] if len(texte) > 1 else ""
+        ader.vermerk_zuerst = len(texte) == 1 and zuerst
 
     def rangiereintraege(
         self,
@@ -1403,6 +1420,8 @@ class Verteiler:
         ader = self.ader(adresse)
         if ader.vermerk:
             eintraege.insert(0 if ader.vermerk_zuerst else len(eintraege), ader.vermerk)
+        if ader.vermerk2:
+            eintraege.append(ader.vermerk2)
         return eintraege
 
     def rangierfeld(

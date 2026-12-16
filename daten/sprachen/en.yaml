@@ -475,7 +475,7 @@ Kursiv: Italic
 Zelle in zwei Beschriftungsfelder teilen — auf dem Blatt ohne Trennstrich: Split the cell into two labeling
   fields — without a dividing line on the sheet
 Wie breit das rechte Feld ist: How wide the right field is
-Je Ader ist ein Vermerk vorgesehen, nicht zwei: One note per wire is provided for, not two
+'{0} traegt zwei Vermerke und dazu eine Rangierung': '{0} carries two notes and a cross-connection as well'
 '{0} (gekürzt)': '{0} (shortened)'
 '{0} — nochmals drücken: wie die Blattvorlage': '{0} — press again: as in the sheet template'
 ? 'Kein Verteiler geöffnet.
