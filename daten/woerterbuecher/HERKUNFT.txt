@@ -10,17 +10,23 @@ de_DE.aff, de_DE.dic
   hier gilt also die GPL-3 (lizenzen/GPL-3.0.txt bzw. LICENSE).
   Quelle: https://git.libreoffice.org/dictionaries (Ordner de/)
 
-hyph_de_DE.dic
-  Die deutschen Trennmuster der LibreOffice-Sammlung (Rechtschreibung
-  von 2006, Stand 2017-01-12), unveraendert uebernommen aus dem Paket
-  pyphen, das sie aus derselben Sammlung bezieht. Sie trennen lange
-  Woerter in Kabelnamen der Verteilerbelegung nach Silben.
-  Grundlage: die TeX-Trennmuster "dehyphn.tex" (LPPL); die Anpassung
-  steht unter der LGPL-2 oder spaeter (lizenzen/LGPL-2.1.txt).
-  Copyright Marco Huggenberger, Daniel Naber, Karl Zeiler.
-  Einzelheiten: README_hyph_de.txt daneben (nur von ISO-8859-1 nach
-  UTF-8 umkodiert, sonst unveraendert).
-  Quelle: https://git.libreoffice.org/dictionaries (Ordner de/)
+hyph-de-1996.pat.txt
+  Die deutschen Trennmuster fuer die reformierte Rechtschreibung
+  (2006) der Deutschsprachigen Trennmustermannschaft, Fassung
+  2024-02-28 ('dehyphn-x', aus der Wortliste erzeugt), unveraendert
+  uebernommen aus dem Projekt hyph-utf8. Sie trennen lange Woerter in
+  Kabelnamen der Verteilerbelegung nach Silben und kennen die
+  Wortfugen ("Dach-ge-schoss", nicht "Da-ch-ge-schoss").
+  Copyright (c) 2013-2024 Stephan Hennig, Werner Lemberg, Guenter
+  Milde, Sander van Geloven, Georg Pfeiffer, Gisbert W. Selke, Tobias
+  Wendorf, Keno Wehr.
+  Lizenz: MIT (lizenzen/Trennmuster-MIT.txt).
+  Quelle: https://github.com/hyphenation/tex-hyphen
+          hyph-utf8/tex/generic/hyph-utf8/patterns/txt/hyph-de-1996.pat.txt
+  SHA-256: 0570839683e4843a6210b188e2a586fe06f2b6b73952ec8106a634209d735adb
+  Wer lieber Trennmuster im Format von LibreOffice (hyph_de_DE.dic)
+  nimmt, legt sie in den Ordner "woerterbuecher" des Arbeitsordners -
+  sie gehen dann vor.
 
 Gesucht wird in dieser Reihenfolge: der Ordner "woerterbuecher" des
 Arbeitsordners, dann der Woerterbuchspeicher des Rechners

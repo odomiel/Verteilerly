@@ -6,20 +6,23 @@ passt in keinen Block, solange er nur an Leerzeichen umbrechen darf.
 (U+00AD) ein. Qt bricht dort um, wenn es muss, und zeichnet an der
 Bruchstelle einen Strich; wo der Platz reicht, bleiben sie unsichtbar.
 
-Die Silben kommen aus den Trennmustern der LibreOffice-Sammlung
-(``hyph_de_DE.dic``, mitgeliefert in ``daten/woerterbuecher``), und
-gerechnet wird wie dort - mit Liangs Verfahren, das auch TeX benutzt, in
-**zwei Stufen**:
+Gerechnet wird mit Liangs Verfahren, das auch TeX benutzt. Die Muster
+kommen aus einer von zwei Dateiarten:
 
-1. Die erste Stufe kennt Wortfugen ("Dach|geschoss", "Technik|raum"),
-   gut 69 000 Woerter und Zusammensetzungen.
-2. Die zweite (nach ``NEXTLEVEL``) sind die Silbenmuster aus TeX; sie
-   trennen jedes Teilwort fuer sich.
+* ``hyph-de-1996.pat.txt`` (mitgeliefert in ``daten/woerterbuecher``):
+  die Muster der Deutschsprachigen Trennmustermannschaft, aus einer
+  grossen Wortliste erzeugt - **eine** Stufe, ein Muster je Zeile, UTF-8.
+  Sie kennen die Wortfugen ("Dach-ge-schoss", "Tech-nik-raum").
+* ``hyph_de_DE.dic`` im Format von LibreOffice: erste Zeile die
+  Kodierung, dazu **zwei** Stufen - erst Wortfugen, nach ``NEXTLEVEL``
+  die alten TeX-Silbenmuster, die jedes Teilwort fuer sich trennen. So
+  rechnet auch ``libhyphen``. (Das Paket pyphen wirft beide Stufen in
+  einen Topf und trennt "Da-ch-ge-schoss".) Die Datei von 2017 trennt
+  dennoch manche Fuge falsch ("Tech-ni-kraum") - darum wird sie nicht
+  mehr mitgeliefert; wer sie will, legt sie in den Arbeitsordner.
 
-Wer beide Stufen in einen Topf wirft (so tut es das Paket pyphen), trennt
-"Da-ch-ge-schoss" und "Tech-ni-kraum". Fehlt die Datei oder ist sie
-unlesbar, bleibt der Text, wie er ist - eine Trennung, die das Programm
-aufhaelt, waere schlimmer als keine.
+Fehlt jede Datei oder ist sie unlesbar, bleibt der Text, wie er ist -
+eine Trennung, die das Programm aufhaelt, waere schlimmer als keine.
 """
 
 from __future__ import annotations
@@ -32,8 +35,9 @@ from . import pfade
 
 #: Der weiche Trennstrich: unsichtbar, ausser an einer Bruchstelle.
 WEICH = "­"
-#: Die Trennmuster, gesucht in den Woerterbuchordnern - der eigene zuerst.
-MUSTERDATEI = "hyph_de_DE.dic"
+#: Die Trennmuster, gesucht in den Woerterbuchordnern - der eigene zuerst,
+#: in jedem Ordner in dieser Reihenfolge.
+MUSTERDATEIEN = ("hyph-de-1996.pat.txt", "hyph_de_DE.dic")
 #: Kuerzere Woerter bleiben ganz: "Kabel" in "Ka-bel" zu zerlegen,
 #: spart keinen Platz, der zaehlt.
 MINDESTLAENGE = 6
@@ -100,21 +104,29 @@ class Muster:
 def musterdatei() -> pathlib.Path | None:
     """Wo die Trennmuster liegen - oder ``None``."""
     for ordner in pfade.woerterbuchordner_alle():
-        datei = ordner / MUSTERDATEI
-        if datei.is_file():
-            return datei
+        for name in MUSTERDATEIEN:
+            datei = ordner / name
+            if datei.is_file():
+                return datei
     return None
 
 
 def muster_lesen(datei: pathlib.Path) -> tuple[Muster, Muster]:
-    """Beide Stufen aus einer Musterdatei im Format von LibreOffice.
+    """Beide Stufen aus einer Musterdatei - (Fugen, Silben).
 
-    Die erste Zeile nennt die Kodierung; ``#`` leitet Kommentare ein,
+    Eine ``.pat.txt`` (hyph-utf8) ist UTF-8 und hat nur eine Stufe: dann
+    gibt es keine eigenen Fugen, die Muster kennen sie selbst. Im Format
+    von LibreOffice nennt die erste Zeile die Kodierung; ``#`` leitet Kommentare ein,
     Steuerzeilen (``LEFTHYPHENMIN`` und Geschwister) werden uebergangen,
     ``NEXTLEVEL`` trennt die beiden Stufen. Eine Datei ohne zweite Stufe
     traegt ihre Silbenmuster in der ersten - dann gibt es keine Fugen.
     """
     roh = datei.read_bytes()
+    if datei.name.endswith(".pat.txt"):
+        silbenmuster = Muster()
+        for muster in roh.decode("utf-8").split():
+            silbenmuster.aufnehmen(muster)
+        return Muster(), silbenmuster
     kopf, _, rumpf = roh.partition(b"\n")
     kodierung = kopf.decode("ascii", "replace").strip() or "utf-8"
     if kodierung.upper().startswith("ISO8859"):
@@ -148,7 +160,7 @@ def _stufen() -> tuple[Muster, Muster] | None:
         return None
     try:
         return muster_lesen(datei)
-    except OSError:
+    except (OSError, UnicodeDecodeError, ValueError):
         return None
 
 

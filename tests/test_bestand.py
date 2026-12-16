@@ -109,7 +109,7 @@ class TestLizenz(unittest.TestCase):
         for wort in ("ICU", "GLib", "LGPL-2.1", "zstd", "libatomic",
                      "Qt-Fremdbestandteile.txt", "Python-Fremdbestandteile.txt",
                      "charset-normalizer", "Independent JPEG Group",
-                     "spylls", "igerman98", "de_DE", "hyph_de_DE", "dehyphn",
+                     "spylls", "igerman98", "de_DE", "hyph-de-1996", "Trennmuster-MIT.txt",
                      "FreeType Project", "PyInstaller", "Visual C++"):
             with self.subTest(wort=wort):
                 self.assertIn(wort, quellen)

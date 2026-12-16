@@ -65,6 +65,16 @@ class TestLiang(unittest.TestCase):
         self.assertEqual(fugen.gewichte, {})
         self.assertIn("at", silbenmuster.gewichte)
 
+    def test_eine_pat_txt_hat_eine_stufe_und_keinen_kopf(self):
+        """Das Format von hyph-utf8: ein Muster je Zeile, UTF-8."""
+        ordner = pathlib.Path(tempfile.mkdtemp())
+        datei = ordner / "hyph-xx.pat.txt"
+        datei.write_text(".ab1c\n\u00e41\u00df\n", encoding="utf-8")
+        fugen, silbenmuster = muster_lesen(datei)
+        self.assertEqual(fugen.gewichte, {})
+        self.assertIn(".abc", silbenmuster.gewichte)
+        self.assertIn("\u00e4\u00df", silbenmuster.gewichte)
+
     def test_iso_8859_1_wird_gelesen(self):
         ordner = pathlib.Path(tempfile.mkdtemp())
         datei = ordner / "hyph_xx.dic"
@@ -74,10 +84,23 @@ class TestLiang(unittest.TestCase):
 
 
 class TestMitgeliefert(unittest.TestCase):
-    """Mit den mitgelieferten Mustern der LibreOffice-Sammlung."""
+    """Mit den mitgelieferten Mustern der Trennmustermannschaft."""
 
     def test_die_musterdatei_ist_da(self):
-        self.assertIsNotNone(silbentrennung.musterdatei())
+        datei = silbentrennung.musterdatei()
+        self.assertIsNotNone(datei)
+        self.assertEqual(datei.name, "hyph-de-1996.pat.txt")
+
+    def test_wortfugen_werden_richtig_getrennt(self):
+        """Daran scheiterten die Muster von LibreOffice (Stand 2017)."""
+        for wort, erwartet in (
+            ("Dachgeschoss", "Dach-ge-schoss"),
+            ("Technikraum", "Tech-nik-raum"),
+            ("Hausanschluss", "Haus-an-schluss"),
+            ("Telefonanlage", "Te-le-fon-an-la-ge"),
+        ):
+            with self.subTest(wort=wort):
+                self.assertEqual(trennstellen(wort).replace(WEICH, "-"), erwartet)
 
     def test_ein_langes_wort_bekommt_seine_silben(self):
         self.assertEqual(

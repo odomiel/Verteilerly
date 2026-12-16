@@ -102,14 +102,15 @@ Deutsch (de_DE)                          GPL-2.0-or-later / GPL-3.0
     Text: GPL-3.0.txt
     Quelltext: https://git.libreoffice.org/dictionaries
 
-Trennmuster Deutsch (hyph_de_DE)         LGPL-2.0-or-later
+Trennmuster Deutsch (hyph-de-1996)       MIT
     Die Silbentrennung langer Kabelnamen in der Verteilerbelegung.
-    Trennmuster der LibreOffice-Sammlung (Stand 2017-01-12), auf
-    Grundlage der TeX-Muster "dehyphn.tex" (LPPL); Copyright Marco
-    Huggenberger, Daniel Naber, Karl Zeiler. Liegt im Abbild unter
-    daten/woerterbuecher, Herkunft in README_hyph_de.txt daneben.
-    Text: LGPL-2.1.txt
-    Quelltext: https://git.libreoffice.org/dictionaries
+    Trennmuster der Deutschsprachigen Trennmustermannschaft fuer die
+    reformierte Rechtschreibung, Fassung 2024-02-28; Copyright (c)
+    2013-2024 Stephan Hennig, Werner Lemberg, Guenter Milde u. a.
+    Liegt im Abbild unter daten/woerterbuecher, Herkunft in
+    HERKUNFT.txt daneben.
+    Text: Trennmuster-MIT.txt
+    Quelltext: https://github.com/hyphenation/tex-hyphen
 
     Woerterbuecher des Rechners werden bevorzugt, wenn welche da sind
     (/usr/share/hunspell und Geschwister). Weitere Sprachen legt der
