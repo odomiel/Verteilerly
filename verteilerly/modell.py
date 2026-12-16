@@ -808,6 +808,7 @@ class Verteiler:
         start_da: int,
         hoechstens: int,
         vergeben: set[tuple[int, int]] | None = None,
+        ausser: Kabel | None = None,
     ) -> int:
         """Wie viele Doppeladern ab dieser Stelle zusammenhaengend frei sind.
 
@@ -815,6 +816,8 @@ class Verteiler:
         Leiste, hoechstens aber ``hoechstens``. ``vergeben`` sind
         Plaetze, die noch kein Kabel belegt, die aber schon verplant
         sind - beim Verteilen eines Ueberlaufs die der vorigen Runden.
+        ``ausser`` ist ein Kabel, das gerade umzieht: seine eigenen
+        Plaetze stehen ihm nicht im Weg.
 
         Anders als ``platz_pruefen`` wirft das nichts: gefragt ist hier,
         **wie viel** geht, nicht ob alles geht.
@@ -831,7 +834,8 @@ class Verteiler:
             da = start_da + frei
             if da > laenge:
                 break
-            if self.kabel_an(leiste, da) is not None or (leiste, da) in schon:
+            belegt = self.kabel_an(leiste, da)
+            if (belegt is not None and belegt is not ausser) or (leiste, da) in schon:
                 break
             frei += 1
         return frei
@@ -1075,12 +1079,53 @@ class Verteiler:
                     u("Leiste {0} DA {1} ist bereits von einem Kabel belegt").format(leiste, da)
                 )
 
+    def _ziel_verlangen(
+        self,
+        abschnitte: list[Kabelabschnitt],
+        anzahl_da: int,
+        ausser: Kabel | None = None,
+    ) -> None:
+        """Wirft, wenn die Abschnitte nicht frei sind oder sich ueberlappen.
+
+        Zusammen tragen sie hoechstens ``anzahl_da`` Doppeladern - weniger
+        heisst, der Rest verfaellt und das Kabel ist danach gekuerzt.
+        """
+        if not abschnitte:
+            raise ModellFehler(u("Ein Kabel braucht mindestens einen Abschnitt"))
+        gesehen: set[tuple[int, int]] = set()
+        for abschnitt in abschnitte:
+            self._platz_verlangen(
+                abschnitt.leiste, abschnitt.start_da, abschnitt.anzahl_da,
+                ausser=ausser,
+            )
+            plaetze = {
+                (abschnitt.leiste, abschnitt.start_da + i)
+                for i in range(abschnitt.anzahl_da)
+            }
+            if plaetze & gesehen:
+                raise ModellFehler(
+                    u("Zwei Abschnitte liegen auf denselben Doppeladern")
+                )
+            gesehen |= plaetze
+        if len(gesehen) > anzahl_da:
+            raise ModellFehler(
+                u("Das Kabel hat {0} DA, aufgelegt werden sollen {1}").format(
+                    anzahl_da, len(gesehen)
+                )
+            )
+
     @staticmethod
     def _plaetze(kabel: Kabel) -> list[tuple[int, int]]:
         """Leiste und DA jeder aufgelegten Doppelader - in der Folge des Kabels."""
         return [(leiste, da) for _kabel_da, leiste, da in kabel.positionen()]
 
-    def kabel_verschieben(self, kabel: Kabel, leiste: int, start_da: int) -> Kabel:
+    def kabel_verschieben(
+        self,
+        kabel: Kabel,
+        leiste: int,
+        start_da: int,
+        abschnitte: list[Kabelabschnitt] | None = None,
+    ) -> Kabel:
         """Legt ein aufgelegtes Kabel an eine andere Stelle.
 
         **Es zieht mit allem um, was daran haengt**: die Adern nehmen
@@ -1089,32 +1134,69 @@ class Verteiler:
         Ader, nicht auf den Platz. Was das Kabel verlaesst, ist danach
         leer wie vor dem Auflegen.
 
-        Ein mehrteiliges Kabel wird dabei wieder zu einem Stueck: wer es
-        umlegt, sucht sich einen Platz, an dem es ganz liegt.
+        Ohne ``abschnitte`` wird ein mehrteiliges Kabel dabei wieder zu
+        einem Stueck. Mit ihnen liegt es danach so, wie sie sagen - so
+        verteilt die Oberflaeche ein Kabel, das am Ziel nicht ganz auf die
+        Leiste passt. Tragen sie weniger Doppeladern, als aufliegen,
+        **verfaellt der Rest**: das Kabel ist gekuerzt, die Adern dort
+        werden leer, und ihre Rangierungen fallen weg - eine Verbindung
+        ohne Ader gibt es nicht.
         """
         anzahl = kabel.da_aufgelegt
-        self._platz_verlangen(leiste, start_da, anzahl, ausser=kabel)
+        ziel = abschnitte or [Kabelabschnitt(leiste, start_da, anzahl)]
+        self._ziel_verlangen(ziel, anzahl, ausser=kabel)
         alt = self._plaetze(kabel)
-        kabel.abschnitte = [Kabelabschnitt(leiste, start_da, anzahl)]
-        self._adern_umziehen(alt, self._plaetze(kabel))
+        if kabel.da_gesamt is None and sum(a.anzahl_da for a in ziel) < anzahl:
+            kabel.da_gesamt = anzahl
+        kabel.abschnitte = [
+            Kabelabschnitt(a.leiste, a.start_da, a.anzahl_da) for a in ziel
+        ]
+        neu = self._plaetze(kabel)
+        self._rangierungen_loesen(alt[len(neu):])
+        self._adern_umziehen(alt, neu)
         return kabel
 
+    def _rangierungen_loesen(self, plaetze: list[tuple[int, int]]) -> None:
+        """Nimmt die Rangierungen an den Adern dieser Plaetze heraus."""
+        weg = {
+            Aderadresse(leiste, da, seite)
+            for leiste, da in plaetze
+            for seite in SEITEN
+        }
+        self.rangierungen = [
+            r for r in self.rangierungen
+            if r.von not in weg and r.nach not in weg
+        ]
+
     def kabel_kopieren(
-        self, kabel: Kabel, leiste: int, start_da: int, beschriftung: str | None = None
+        self,
+        kabel: Kabel,
+        leiste: int,
+        start_da: int,
+        beschriftung: str | None = None,
+        abschnitte: list[Kabelabschnitt] | None = None,
     ) -> Kabel:
         """Legt ein zweites Kabel derselben Art an eine freie Stelle.
 
         Kopiert werden Beschriftung, Typ, Groesse und die Adern samt
         ihren Texten - **nicht die Rangierungen**: eine Rangierung ist
         eine Verbindung, die es genau einmal gibt.
+
+        ``abschnitte`` verteilt die Kopie wie bei ``kabel_verschieben``;
+        tragen sie weniger, als das Original aufliegen hat, ist die Kopie
+        gekuerzt und bekommt die Adern ihrer ersten Doppeladern.
         """
         anzahl = kabel.da_aufgelegt
-        self._platz_verlangen(leiste, start_da, anzahl)
+        ziel = abschnitte or [Kabelabschnitt(leiste, start_da, anzahl)]
+        self._ziel_verlangen(ziel, anzahl)
         zwilling = self.kabel_anlegen_mehrteilig(
             kabel.beschriftung if beschriftung is None else beschriftung,
-            [Kabelabschnitt(leiste, start_da, anzahl)],
+            [Kabelabschnitt(a.leiste, a.start_da, a.anzahl_da) for a in ziel],
             kabeltyp=kabel.kabeltyp,
-            da_gesamt=kabel.da_gesamt,
+            da_gesamt=(
+                kabel.da_gesamt if kabel.da_gesamt is not None
+                else (anzahl if sum(a.anzahl_da for a in ziel) < anzahl else None)
+            ),
         )
         self._adern_kopieren(self._plaetze(kabel), self._plaetze(zwilling))
         return zwilling

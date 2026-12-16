@@ -98,7 +98,7 @@ class Uebersicht(QWidget):
         # Doppeladern es angefasst wurde.
         self._griff: tuple[QPoint, Kabel, int] | None = None
         #: Wohin es gerade zeigt - (Leiste, Start-DA, passt) fuer die Vorschau.
-        self._ziel: tuple[int, int, bool] | None = None
+        self._ziel: tuple[int, int, bool, bool] | None = None
         #: Das Kabel, das gerade am Zeiger haengt.
         self._gezogen: Kabel | None = None
         #: Schreibgeschuetzt: anschauen ja, umlegen und auflegen nein.
@@ -609,8 +609,12 @@ class Uebersicht(QWidget):
             and not self.schreibgeschuetzt
         )
 
-    def _zielstelle(self, ereignis) -> tuple[int, int, bool] | None:
-        """Wohin das Kabel fiele - und ob es dort ganz und frei liegt."""
+    def _zielstelle(self, ereignis) -> tuple[int, int, bool, bool] | None:
+        """Wohin das Kabel fiele, ob es dort ganz liegt - und ob es dort anfangen kann.
+
+        Das letzte heisst: der erste Platz ist frei. Passt es dann nicht
+        ganz, fragt das Fenster wie beim Auflegen, wohin der Rest soll.
+        """
         stelle = self._zelle_bei(
             int(ereignis.position().x()), int(ereignis.position().y())
         )
@@ -626,7 +630,11 @@ class Uebersicht(QWidget):
             )
         except Exception:      # noqa: BLE001 - hier wird nur gezeigt, nicht gehandelt
             passt = False
-        return leiste, start, passt
+        kopieren = ereignis.proposedAction() == Qt.DropAction.CopyAction
+        anfang = passt or self.verteiler.freie_laenge(
+            leiste, start, 1, ausser=None if kopieren else self._gezogen
+        ) > 0
+        return leiste, start, passt, anfang
 
     def dragEnterEvent(self, ereignis) -> None:  # noqa: N802 - Qt-Name
         if self._fracht_taugt(ereignis):
@@ -639,7 +647,7 @@ class Uebersicht(QWidget):
         if ziel != self._ziel:
             self._ziel = ziel
             self.update()
-        if ziel is not None and ziel[2]:
+        if ziel is not None and ziel[3]:
             ereignis.acceptProposedAction()
         else:
             ereignis.ignore()
@@ -653,10 +661,10 @@ class Uebersicht(QWidget):
             return
         ziel = self._zielstelle(ereignis)
         self._ziel = None
-        if ziel is None or not ziel[2]:
+        if ziel is None or not ziel[3]:
             ereignis.ignore()
             return
-        leiste, start, _passt = ziel
+        leiste, start, _passt, _anfang = ziel
         kopieren = ereignis.proposedAction() == Qt.DropAction.CopyAction
         ereignis.acceptProposedAction()
         self.kabel_umgelegt.emit(self._gezogen, leiste, start, kopieren)
@@ -709,11 +717,12 @@ class Uebersicht(QWidget):
         """Zeigt beim Ziehen, wo das Kabel landen wuerde.
 
         Nur der Umriss, damit darunter sichtbar bleibt, was dort liegt -
-        und in der Warnfarbe, wo es nicht hinpasst.
+        gestrichelt, wo es nicht ganz hinpasst (der Rest wird dann
+        erfragt), und in der Warnfarbe, wo es gar nicht anfangen kann.
         """
         if self._ziel is None or self._gezogen is None:
             return
-        leiste, start, passt = self._ziel
+        leiste, start, passt, anfang = self._ziel
         if leiste not in self._kaesten:
             return
         anzahl = self._gezogen.da_aufgelegt
@@ -721,7 +730,7 @@ class Uebersicht(QWidget):
         links = kasten.left() + (start - 1) * self.zelle_b
         umriss = QRect(links, kasten.top(), anzahl * self.zelle_b, self.zelle_h)
         maler.setPen(QPen(
-            self.farben.q("akzent" if passt else "warnung"), 2,
+            self.farben.q("akzent" if anfang else "warnung"), 2,
             Qt.PenStyle.SolidLine if passt else Qt.PenStyle.DashLine,
         ))
         maler.setBrush(Qt.BrushStyle.NoBrush)

@@ -2409,7 +2409,11 @@ class Hauptfenster(QMainWindow):
             return None
 
     def _ueberlauf_verteilen(
-        self, rest: int, verteilt: int, vergeben: set[tuple[int, int]]
+        self,
+        rest: int,
+        verteilt: int,
+        vergeben: set[tuple[int, int]],
+        ausser=None,
     ) -> list | None:
         """Die Fortsetzungen eines Überlaufs - so viele Runden wie nötig.
 
@@ -2420,7 +2424,8 @@ class Hauptfenster(QMainWindow):
         ``vergeben`` mit, was die vorigen Runden schon verplant haben.
 
         ``None`` heißt abgebrochen; eine leere Liste heißt, der Rest
-        verfällt.
+        verfällt. ``ausser`` ist ein Kabel, das gerade umzieht - seine
+        eigenen Plätze sind für es frei.
         """
         verteiler = self.projekt.verteiler
         abschnitte: list[Kabelabschnitt] = []
@@ -2435,7 +2440,9 @@ class Hauptfenster(QMainWindow):
             wahl, leiste, start = dialog.entscheidung()
             if wahl != UeberlaufDialog.FORTSETZEN:
                 return abschnitte
-            passend = verteiler.freie_laenge(leiste, start, rest, vergeben)
+            passend = verteiler.freie_laenge(
+                leiste, start, rest, vergeben, ausser=ausser
+            )
             if not passend:
                 # Nichts frei: noch einmal fragen ist freundlicher, als
                 # die ganze Eingabe zu verwerfen.
@@ -2653,7 +2660,8 @@ class Hauptfenster(QMainWindow):
                 u("Die Leitung in der Ablage gibt es nicht mehr"), 6000
             )
             return
-        self._kabel_umlegen(kabel, leiste, start_da, als_kopie)
+        if not self._kabel_umlegen(kabel, leiste, start_da, als_kopie):
+            return
         if not als_kopie:
             # Ausgeschnitten wird einmal eingefuegt - danach ist die
             # Ablage leer, sonst zoege dasselbe Kabel beim naechsten
@@ -2664,17 +2672,42 @@ class Hauptfenster(QMainWindow):
         self._kabelablage = None
         self.uebersicht.ablage_voll = False
 
-    def _kabel_umlegen(self, kabel, leiste: int, start_da: int, kopieren: bool) -> None:
+    def _kabel_umlegen(self, kabel, leiste: int, start_da: int, kopieren: bool) -> bool:
         """Ein Kabel wurde woandershin gezogen: verschieben oder kopieren.
 
-        Gezogen wird in der Verteileruebersicht; mit Strg wird kopiert.
-        Was nicht passt, sagt die Statuszeile - ein Fenster dafuer
-        aufzumachen waere fuer eine Mausbewegung zu viel.
+        Gezogen wird in der Verteileruebersicht (mit Strg wird kopiert),
+        eingefuegt aus der Ablage. **Passt es am Ziel nicht ganz auf die
+        Leiste**, fragt der Ueberlaufdialog wie beim Auflegen: auf einer
+        anderen Leiste fortsetzen - so oft wie noetig - oder den Rest
+        verfallen lassen. Geplant wird erst ganz, dann umgelegt; wer
+        abbricht, findet alles, wie es war. Liegt schon am Zielplatz
+        etwas, sagt es die Statuszeile. Zurueck kommt, ob umgelegt wurde.
         """
         if self.projekt is None:
-            return
+            return False
         verteiler = self.projekt.verteiler
         name = kabel.beschriftung or u("ohne Beschriftung")
+        anzahl = kabel.da_aufgelegt
+        ausser = None if kopieren else kabel
+        abschnitte = None
+        passend = verteiler.freie_laenge(
+            leiste, start_da, anzahl, ausser=ausser
+        )
+        if 0 < passend < anzahl:
+            erster = Kabelabschnitt(leiste, start_da, passend)
+            weitere = self._ueberlauf_verteilen(
+                anzahl - passend,
+                passend,
+                {(leiste, start_da + i) for i in range(passend)},
+                ausser=ausser,
+            )
+            if weitere is None:
+                self.statusBar().showMessage(
+                    u("Abgebrochen — die Leitung bleibt, wo sie ist"), 6000
+                )
+                return False
+            abschnitte = [erster, *weitere]
+        rangierungen_vorher = len(verteiler.rangierungen)
         try:
             if kopieren:
                 verteiler.kabel_kopieren(
@@ -2682,23 +2715,34 @@ class Hauptfenster(QMainWindow):
                     u("{0} (Kopie)").format(kabel.beschriftung)
                     if kabel.beschriftung
                     else "",
+                    abschnitte=abschnitte,
                 )
             else:
-                verteiler.kabel_verschieben(kabel, leiste, start_da)
+                verteiler.kabel_verschieben(
+                    kabel, leiste, start_da, abschnitte=abschnitte
+                )
         except ModellFehler as fehler:
             self.statusBar().showMessage(str(fehler), 8000)
-            return
+            return False
         self._belegung_geaendert()
         self.leistenansicht.aktualisieren()
         self.aktionen_auffrischen()
         wohin = u("Leiste {0}, ab DA {1}").format(
             self._leistenname(leiste), start_da
         )
-        self.statusBar().showMessage(
-            (u("Kabel kopiert: {0} nach {1}") if kopieren
-             else u("Kabel verschoben: {0} nach {1}")).format(name, wohin),
-            8000,
-        )
+        meldung = (u("Kabel kopiert: {0} nach {1}") if kopieren
+                   else u("Kabel verschoben: {0} nach {1}")).format(name, wohin)
+        if abschnitte is not None:
+            gelegt = sum(a.anzahl_da for a in abschnitte)
+            if len(abschnitte) > 1:
+                meldung += u(", verteilt auf {0} Stücke").format(len(abschnitte))
+            if gelegt < anzahl:
+                meldung += u(", {0} DA verfallen").format(anzahl - gelegt)
+        weggefallen = rangierungen_vorher - len(verteiler.rangierungen)
+        if weggefallen > 0:
+            meldung += u(", {0} Rangierungen entfallen").format(weggefallen)
+        self.statusBar().showMessage(meldung, 10000)
+        return True
 
     def restleitungen_auflegen(self) -> None:
         """Die Reste aller gekuerzten Leitungen auf freie DA legen.

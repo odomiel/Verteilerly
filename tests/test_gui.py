@@ -2127,7 +2127,7 @@ class TestKabelZiehen(unittest.TestCase):
         """Wer die dritte DA greift, legt sie unter den Zeiger."""
         self.uebersicht._gezogen = self.kabel
         ziel = self.uebersicht._zielstelle(self._Fracht(self._punkt(2, 7), 2))
-        self.assertEqual(ziel, (2, 5, True))
+        self.assertEqual(ziel, (2, 5, True, True))
 
     def test_wo_es_nicht_passt_wird_nichts_angenommen(self):
         self.verteiler.kabel_anlegen("Nachbar", 2, 5, 2)
@@ -2135,11 +2135,19 @@ class TestKabelZiehen(unittest.TestCase):
         meldung = self._Fracht(self._punkt(2, 5), 0)
         self.uebersicht.dragMoveEvent(meldung)
         self.assertFalse(meldung.angenommen)
-        self.assertEqual(self.uebersicht._ziel, (2, 5, False))
+        self.assertEqual(self.uebersicht._ziel, (2, 5, False, False))
 
         meldung = self._Fracht(self._punkt(3, 1), 0)
         self.uebersicht.dragMoveEvent(meldung)
         self.assertTrue(meldung.angenommen)
+
+    def test_am_leistenende_darf_es_trotzdem_fallen(self):
+        """Passt es nicht ganz, fragt das Fenster nach dem Rest."""
+        self.uebersicht._gezogen = self.kabel
+        meldung = self._Fracht(self._punkt(3, 9), 0)
+        self.uebersicht.dragMoveEvent(meldung)
+        self.assertTrue(meldung.angenommen)
+        self.assertEqual(self.uebersicht._ziel, (3, 9, False, True))
 
     def test_das_fallenlassen_meldet_verschieben_oder_kopieren(self):
         from PySide6.QtCore import Qt
@@ -4633,6 +4641,76 @@ class TestMenuezustaende(unittest.TestCase):
         f._kabel_umlegen(kabel, 3, 1, False)
         self.assertIn("belegt", f.statusBar().currentMessage())
         self.assertEqual(kabel.abschnitte[0].leiste, 2)
+
+    def test_eine_kopie_auf_eine_zu_kurze_leiste_fragt_nach_dem_rest(self):
+        """20 DA auf eine 10er-Leiste: wie beim Auflegen fortsetzen."""
+        from verteilerly.gui.dialoge import UeberlaufDialog
+
+        f = self.fenster
+        f._darf_verwerfen = lambda *a, **k: True
+        verteiler = Verteiler.aus_buchten([(1, 20), (2, 10)], name="Probe")
+        kabel = verteiler.kabel_anlegen("Leitung", 1, 1, 20)
+        verteiler.leiste(1).stift(15).ader("a").bezeichnung = "Melder"
+        f._projekt_setzen(Projekt(verteiler=verteiler), None)
+        gefragt = []
+
+        def fortsetzen(dialog):
+            gefragt.append(dialog)
+            dialog.fortsetzen.setChecked(True)
+            dialog.leiste.setCurrentIndex(dialog.leiste.findData(3))
+            dialog.start.setValue(1)
+            return UeberlaufDialog.DialogCode.Accepted
+
+        with mock.patch.object(UeberlaufDialog, "exec", fortsetzen):
+            self.assertTrue(f._kabel_umlegen(kabel, 2, 1, True))
+
+        self.assertEqual(len(gefragt), 1)
+        kopie = verteiler.kabel[-1]
+        self.assertEqual(
+            [(a.leiste, a.start_da, a.anzahl_da) for a in kopie.abschnitte],
+            [(2, 1, 10), (3, 1, 10)],
+        )
+        self.assertEqual(verteiler.leiste(3).stift(5).ader("a").bezeichnung, "Melder")
+        self.assertIn("2 Stücke", f.statusBar().currentMessage())
+
+    def test_beim_einfuegen_darf_der_rest_verfallen(self):
+        from verteilerly.gui.dialoge import UeberlaufDialog
+
+        f = self.fenster
+        f._darf_verwerfen = lambda *a, **k: True
+        verteiler = Verteiler.aus_buchten([(1, 20), (1, 10)], name="Probe")
+        kabel = verteiler.kabel_anlegen("Leitung", 1, 1, 20)
+        f._projekt_setzen(Projekt(verteiler=verteiler), None)
+
+        def verfallen(dialog):
+            dialog.verfaellt.setChecked(True)
+            return UeberlaufDialog.DialogCode.Accepted
+
+        with mock.patch.object(UeberlaufDialog, "exec", verfallen):
+            self.assertTrue(f._kabel_umlegen(kabel, 2, 1, False))
+        self.assertEqual(kabel.da_aufgelegt, 10)
+        self.assertEqual(kabel.da_gesamt, 20)
+        self.assertTrue(kabel.gekuerzt)
+        self.assertIsNone(verteiler.kabel_an(1, 1))
+        self.assertIn("10 DA verfallen", f.statusBar().currentMessage())
+
+    def test_abgebrochen_bleibt_alles_wie_es_war(self):
+        from verteilerly.gui.dialoge import UeberlaufDialog
+
+        f = self.fenster
+        f._darf_verwerfen = lambda *a, **k: True
+        verteiler = Verteiler.aus_buchten([(1, 20), (1, 10)], name="Probe")
+        kabel = verteiler.kabel_anlegen("Leitung", 1, 1, 20)
+        f._projekt_setzen(Projekt(verteiler=verteiler), None)
+        f.veraendert = False
+
+        with mock.patch.object(
+            UeberlaufDialog, "exec",
+            lambda dialog: UeberlaufDialog.DialogCode.Rejected,
+        ):
+            self.assertFalse(f._kabel_umlegen(kabel, 2, 1, True))
+        self.assertEqual(len(verteiler.kabel), 1)
+        self.assertFalse(f.veraendert)
 
     def test_eine_fehlende_blattvorlage_haelt_das_fenster_nicht_auf(self):
         """Wer „beispiel" gewählt hatte, soll das Programm noch starten können."""

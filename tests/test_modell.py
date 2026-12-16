@@ -929,6 +929,64 @@ class TestKabelUmlegen(unittest.TestCase):
             self.v.kabel_kopieren(self.kabel, 1, 3)
         self.assertEqual(len(self.v.kabel), 1)
 
+    def test_kopieren_verteilt_auf_mehrere_leisten(self):
+        """Passt die Kopie nicht auf eine Leiste, geht sie in Stuecken."""
+        from verteilerly.modell import Kabelabschnitt
+
+        zwilling = self.v.kabel_kopieren(
+            self.kabel, 2, 9, abschnitte=[
+                Kabelabschnitt(2, 9, 2), Kabelabschnitt(3, 1, 2),
+            ],
+        )
+        self.assertEqual(zwilling.da_aufgelegt, 4)
+        self.assertEqual(len(zwilling.abschnitte), 2)
+        self.assertFalse(zwilling.gekuerzt)
+        # Die zweite Ader des Originals liegt in der Kopie auf 2 10.
+        self.assertEqual(self._ader(2, 10).bezeichnung, "Melder")
+
+    def test_kopie_mit_verfallenem_rest_ist_gekuerzt(self):
+        from verteilerly.modell import Kabelabschnitt
+
+        zwilling = self.v.kabel_kopieren(
+            self.kabel, 2, 8, abschnitte=[Kabelabschnitt(2, 8, 3)],
+        )
+        self.assertEqual(zwilling.da_aufgelegt, 3)
+        self.assertEqual(zwilling.da_gesamt, 4)
+        self.assertTrue(zwilling.gekuerzt)
+
+    def test_verschieben_mit_verfallenem_rest(self):
+        """Was verfaellt, ist danach leer - samt seiner Rangierung."""
+        from verteilerly.modell import Kabelabschnitt
+
+        self.v.rangierung_anlegen(Aderadresse(1, 4, "a"), Aderadresse(3, 9, "b"))
+        self.v.rangierung_anlegen(Aderadresse(1, 2, "a"), Aderadresse(3, 8, "b"))
+        self.v.kabel_verschieben(
+            self.kabel, 2, 8, abschnitte=[Kabelabschnitt(2, 8, 3)],
+        )
+        self.assertEqual(self.kabel.da_aufgelegt, 3)
+        self.assertEqual(self.kabel.da_gesamt, 4)
+        self.assertEqual(self._ader(2, 9).bezeichnung, "Melder")
+        self.assertIsNone(self.v.kabel_an(1, 1))
+        self.assertEqual(
+            [(str(r.von), str(r.nach)) for r in self.v.rangierungen],
+            [("2 9a", "3 8b")],
+        )
+
+    def test_verteilte_abschnitte_duerfen_sich_nicht_ueberlappen(self):
+        from verteilerly.modell import Kabelabschnitt
+
+        with self.assertRaises(ModellFehler):
+            self.v.kabel_kopieren(
+                self.kabel, 2, 1, abschnitte=[
+                    Kabelabschnitt(2, 1, 2), Kabelabschnitt(2, 2, 2),
+                ],
+            )
+        with self.assertRaises(ModellFehler):
+            self.v.kabel_kopieren(
+                self.kabel, 2, 1, abschnitte=[Kabelabschnitt(2, 1, 5)],
+            )
+        self.assertEqual(len(self.v.kabel), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -356,6 +356,11 @@ Auf Leiste {0} ab DA {1} ist für {2} DA kein Platz: On strip {0} from pair {1} 
   pairs
 'Kabel kopiert: {0} nach {1}': 'Cable copied: {0} to {1}'
 'Kabel verschoben: {0} nach {1}': 'Cable moved: {0} to {1}'
+', verteilt auf {0} Stücke': ', split into {0} pieces'
+', {0} DA verfallen': ', {0} pairs dropped'
+', {0} Rangierungen entfallen': ', {0} cross-connections removed'
+'Abgebrochen — die Leitung bleibt, wo sie ist': 'Cancelled — the cable stays where it is'
+'Zwei Abschnitte liegen auf denselben Doppeladern': 'Two sections lie on the same pairs'
 Leiste {0}, ab DA {1}: strip {0}, from pair {1}
 '{0} (Kopie)': '{0} (copy)'
 Über Verteilerly: About Verteilerly
