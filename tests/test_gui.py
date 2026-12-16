@@ -1782,6 +1782,30 @@ class TestBelegungWaechst(unittest.TestCase):
         ansicht = self._mit("Hauptverteilerzuleitung Technikgeschoss Nordseite", 1)
         self.assertLessEqual(ansicht.wachstum, WACHSTUM_HOECHSTENS)
 
+    def test_wem_wachsen_nicht_hilft_der_laesst_alles_stehen(self):
+        """Ein Name, der auch beim Deckel nicht passt, zieht nicht auf ihn.
+
+        So wuchs die Uebersicht ploetzlich auf das Zweieinhalbfache, wenn
+        ein langes Wort auf einer Doppelader landete - etwa das kurze
+        Reststueck einer auf mehrere Leisten verteilten Leitung.
+        """
+        from verteilerly.gui.uebersicht import WACHSTUM_HOECHSTENS
+
+        lang = "Brandmeldezentrale"
+        ansicht = self._mit(lang, 1)
+        self.assertFalse(ansicht.name_passt(lang, 1, WACHSTUM_HOECHSTENS))
+        self.assertEqual(ansicht.wachstum, 1.0)
+
+    def test_neben_einem_hoffnungslosen_zaehlen_die_uebrigen(self):
+        verteiler = Verteiler.aus_geometrie(1, 2, 10)
+        verteiler.kabel_anlegen("Brandmeldezentrale", 1, 1, 1)
+        verteiler.kabel_anlegen("Haus 7 Erdgeschoss Technikraum", 1, 3, 2)
+        self.uebersicht.verteiler_setzen(verteiler)
+        allein = self._mit("Haus 7 Erdgeschoss Technikraum").wachstum
+        self.uebersicht.verteiler_setzen(verteiler)
+        self.assertGreater(self.uebersicht.wachstum, 1.0)
+        self.assertEqual(self.uebersicht.wachstum, allein)
+
     def test_zwei_zeilen_sind_genug_drei_nicht(self):
         """Der Massstab ist der eine Umbruch, nicht blosses Hineinpassen."""
         ansicht = self._mit("Haus 7 Erdgeschoss Technikraum")
