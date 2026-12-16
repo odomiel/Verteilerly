@@ -10,6 +10,18 @@ de_DE.aff, de_DE.dic
   hier gilt also die GPL-3 (lizenzen/GPL-3.0.txt bzw. LICENSE).
   Quelle: https://git.libreoffice.org/dictionaries (Ordner de/)
 
+hyph_de_DE.dic
+  Die deutschen Trennmuster der LibreOffice-Sammlung (Rechtschreibung
+  von 2006, Stand 2017-01-12), unveraendert uebernommen aus dem Paket
+  pyphen, das sie aus derselben Sammlung bezieht. Sie trennen lange
+  Woerter in Kabelnamen der Verteilerbelegung nach Silben.
+  Grundlage: die TeX-Trennmuster "dehyphn.tex" (LPPL); die Anpassung
+  steht unter der LGPL-2 oder spaeter (lizenzen/LGPL-2.1.txt).
+  Copyright Marco Huggenberger, Daniel Naber, Karl Zeiler.
+  Einzelheiten: README_hyph_de.txt daneben (nur von ISO-8859-1 nach
+  UTF-8 umkodiert, sonst unveraendert).
+  Quelle: https://git.libreoffice.org/dictionaries (Ordner de/)
+
 Gesucht wird in dieser Reihenfolge: der Ordner "woerterbuecher" des
 Arbeitsordners, dann der Woerterbuchspeicher des Rechners
 (/usr/share/hunspell, /usr/share/myspell und Geschwister), zuletzt

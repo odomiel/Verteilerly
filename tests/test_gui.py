@@ -1791,14 +1791,38 @@ class TestBelegungWaechst(unittest.TestCase):
         """
         from verteilerly.gui.uebersicht import WACHSTUM_HOECHSTENS
 
-        lang = "Brandmeldezentrale"
+        # Ziffern und Grossbuchstaben: keine Silbe, an der getrennt wuerde.
+        lang = "BMZ-ANSCHLUSS-0815-4711-0042"
         ansicht = self._mit(lang, 1)
         self.assertFalse(ansicht.name_passt(lang, 1, WACHSTUM_HOECHSTENS))
         self.assertEqual(ansicht.wachstum, 1.0)
 
+    def test_ein_langes_wort_bricht_an_seinen_silben_um(self):
+        """Statt die Zellen wachsen zu lassen, wird getrennt."""
+        from PySide6.QtCore import QRect
+        from verteilerly.silbentrennung import WEICH
+
+        ansicht = self._mit("Brandmeldezentrale", 2)
+        self.assertEqual(ansicht.wachstum, 1.0)
+        block = QRect(0, 0, 2 * ansicht.zelle_b, ansicht.zelle_h)
+        text, _flaggen = ansicht.namenslage(
+            "Brandmeldezentrale", block.adjusted(4, 2, -3, -2)
+        )
+        self.assertIn(WEICH, text)
+        self.assertEqual(text.replace(WEICH, ""), "Brandmeldezentrale")
+
+    def test_ein_wort_ohne_trennstelle_laeuft_nicht_ueber_den_rand(self):
+        """Breiter als der Block heisst gekuerzt, nicht hinausgeschrieben."""
+        from PySide6.QtCore import QRect
+
+        ansicht = self._mit("K1")
+        platz = QRect(0, 0, 30, 60)
+        text, _flaggen = ansicht.namenslage("XXXXXXXXXXXXXXXXXXXX", platz)
+        self.assertTrue(text.endswith("…"))
+
     def test_neben_einem_hoffnungslosen_zaehlen_die_uebrigen(self):
         verteiler = Verteiler.aus_geometrie(1, 2, 10)
-        verteiler.kabel_anlegen("Brandmeldezentrale", 1, 1, 1)
+        verteiler.kabel_anlegen("BMZ-ANSCHLUSS-0815-4711-0042", 1, 1, 1)
         verteiler.kabel_anlegen("Haus 7 Erdgeschoss Technikraum", 1, 3, 2)
         self.uebersicht.verteiler_setzen(verteiler)
         allein = self._mit("Haus 7 Erdgeschoss Technikraum").wachstum

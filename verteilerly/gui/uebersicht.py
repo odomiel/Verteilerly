@@ -30,6 +30,7 @@ from ..modell import (
 )
 from .thema import HELL, Farben
 from .zoom import rad_ist_zoom
+from ..silbentrennung import trennstellen
 from ..sprachen import u
 
 #: Woran ein gezogenes Kabel zu erkennen ist. Ein eigener Typ: fremde
@@ -427,7 +428,7 @@ class Uebersicht(QWidget):
         )
         platz = block.adjusted(4, 2, -3, -2)
         masse = QFontMetrics(self.font())
-        gebraucht = masse.boundingRect(platz, UMBRUCH, name)
+        gebraucht = masse.boundingRect(platz, UMBRUCH, trennstellen(name))
         zeilen = max(1, round(gebraucht.height() / max(1, masse.lineSpacing())))
         return (
             zeilen <= ZEILEN_HOECHSTENS
@@ -441,8 +442,8 @@ class Uebersicht(QWidget):
         Gesucht wird in Schritten von unten: der erste Faktor, bei dem
         alle Namen passen, gewinnt. **Mitgezaehlt wird nur, wem das
         Wachsen hilft**: ein Name, der auch beim Deckel nicht hineingeht
-        (ein langes Wort auf einer Doppelader, das kurze Reststueck einer
-        verteilten Leitung), wird ohnehin abgeschnitten. Frueher zog er
+        (ein Kuerzel ohne Silben auf einer Doppelader, das kurze Reststueck
+        einer verteilten Leitung), wird ohnehin abgeschnitten. Frueher zog er
         die ganze Uebersicht auf den Deckel - ein Kabel aufgelegt, und
         jede Zelle war zweieinhalbmal so gross.
         """
@@ -796,14 +797,20 @@ class Uebersicht(QWidget):
         """Was von einem Namen zu sehen ist und wie - Text und Flaggen.
 
         Getrennt vom Zeichnen, damit die Entscheidung pruefbar bleibt:
-        passt der umgebrochene Name in die Hoehe, wird umgebrochen; sonst
-        bleibt es bei einer Zeile mit Auslassungszeichen.
+        passt der umgebrochene Name in den Platz, wird umgebrochen; sonst
+        bleibt es bei einer Zeile mit Auslassungszeichen. Umgebrochen wird
+        auch **in** langen Woertern, an ihren Silben (weiche Trennstriche
+        aus ``silbentrennung``) - Qt setzt an der Bruchstelle einen Strich.
+        Gemessen wird auch die Breite: ein Wort ohne Trennstelle, das
+        breiter ist als der Block, lief sonst ueber seinen Rand hinaus.
         """
         masse = QFontMetrics(self.font())
         lage = LAGE
         umbruch = UMBRUCH
-        if masse.boundingRect(platz, umbruch, name).height() <= platz.height():
-            return name, umbruch
+        getrennt = trennstellen(name)
+        noetig = masse.boundingRect(platz, umbruch, getrennt)
+        if noetig.height() <= platz.height() and noetig.width() <= platz.width():
+            return getrennt, umbruch
         return (
             masse.elidedText(name, Qt.TextElideMode.ElideRight, platz.width()),
             lage,
