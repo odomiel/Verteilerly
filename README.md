@@ -1,131 +1,135 @@
+<p align="center">
+  <img src="assets/Verteilerly.png" alt="Verteilerly" width="140">
+</p>
+
 # Verteilerly
 
-*English version: [README.en.md](README.en.md)*
+<p align="center">
+  <b>Documentation for LSA+ distribution frames in telecommunications</b><br>
+  Cover sheet, frame layout and strip sheets — drawn from <b>one data model</b>
+  instead of copied spreadsheets.
+</p>
 
-Dokumentation für **LSA+-Verteiler** in der Fernmeldetechnik: Deckblatt,
-Verteilerbelegung und Leistenblätter entstehen aus **einem Datenmodell** statt
-aus kopierten Tabellenblättern.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License: GPL-3.0-or-later"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg" alt="Platforms: Linux and Windows">
+</p>
 
-Wer einen Verteiler mit einer Tabellenkalkulation dokumentiert, pflegt dieselbe
-Angabe an mehreren Stellen: das Kabel steht in der Belegung und auf dem
-Leistenblatt, die Rangierung an beiden Enden, der Verteilername in jedem
-Schriftfeld. Verteilerly hält den Verteiler als Datenmodell — Bucht, Leiste,
-Doppelader, Kabel, Rangierung — und zeichnet daraus jedes Blatt neu. Eine
-Rangierung ist dort **ein** Eintrag, der an beiden Enden erscheint; ein
-umgelegtes Kabel nimmt seine Adern und Rangierungen mit.
+<p align="center">
+  <a href="README.de.md">Deutsche Version: README.de.md</a>
+</p>
 
-Das Programm läuft unter **Linux und Windows ohne Installation**, speichert in
-eine einzelne Projektdatei und gibt **PDF**, **Excel-Mappe** und **CSV** aus.
-Das Programm ist auf Deutsch und English verfügbar. Lizenz:
-**GPL-3.0-or-later**.
+---
 
-## Was es kann
+Whoever documents a frame with a spreadsheet keeps the same fact in several
+places: the cable appears in the layout and on the strip sheet, the jumper at
+both of its ends, the frame name in every title block. Verteilerly holds the
+frame as a data model — bay, strip, pair, cable, jumper — and draws every
+sheet from it. A jumper is **one** entry there that shows up at both ends; a
+cable that is moved takes its wires and jumpers along.
 
-**Verteiler anlegen.** Buchten, Leisten je Bucht und Doppeladern je Leiste —
-oder aus einer **Verteilervorlage**, die eine wiederkehrende Bauform festhält
-(zwei sind dabei, eigene legt *Bearbeiten ▸ Als Vorlage speichern* an).
-Leisten werden gezählt oder tragen Buchstaben; die Verteilerbelegung lässt sich
-umkehren, wenn von rechts aufgelegt wird.
+The program runs on **Linux and Windows without installation**, saves into a
+single project file and writes **PDF**, an **Excel workbook** and **CSV**. The
+interface is available in German and English. Licence: **GPL-3.0-or-later**.
 
-**Kabel auflegen.** Ein Kabel liegt mit einem oder mehreren Abschnitten auf den
-Leisten, darf über beliebig viele Leisten hinauslaufen — gefragt wird so oft,
-wie der Rest Leisten braucht — und **gekürzt** aufliegen (z.b. ein
-6-DA-Kabel mit fünf aufgelegten Adern). Aus dem **Kabeltyp** kommen die
-Adernfarben gleich mit — mitgeliefert sind die üblichen Farbfolgen, eigene
-Typen sind eine YAML-Datei. In der Verteilerübersicht lässt sich ein Kabel mit
-der Maus **umlegen** (mit Strg kopieren), ausschneiden und einfügen; es nimmt
-Farben, Bezeichnungen, Bemerkungen und Rangierungen mit. *Restleitungen
-auflegen* nimmt sich alle gekürzten Leitungen auf einmal vor — wohin ihr Rest
-kommt, steht je Zeile zur Wahl, mit einem Vorschlag vorbelegt; der Rechtsklick
-legt eine einzelne Leitung an genau der angeklickten Stelle auf. Entfernt wird
-eine Leitung ganz oder — wenn sie in mehreren Abschnitten liegt — nur das
-angeklickte Stück; sie ist danach gekürzt und ihr Rest wieder auflegbar. Liegt
-eine Leitung in mehreren Stücken, trägt jedes seine Nummer: *Halle Ost (1)*,
-*Halle Ost (2)*.
+## Features
 
-**Leisten beschriften.** Die Leistenansicht ist die Arbeitsfläche: Farbe,
-Bezeichnung, Rangierung und Bemerkung je Ader. Eine Zelle lässt sich in **zwei
-Beschriftungsfelder teilen** (mit Prozentangabe), einzeln ausrichten, fett oder
-kursiv setzen. Enter springt eine Zeile tiefer, Strg+C/X/V arbeiten mit Zellen
-und Blöcken, und ein Klick auf ein Kabel in der Belegung springt an seinen
-Anfang.
+**Create a frame.** Bays, strips per bay and pairs per strip — or from a
+**frame template** that holds a recurring layout (two are supplied, your own
+come from *Edit ▸ Save as template*). Strips are counted or carry letters; the
+frame layout can be reversed where termination starts from the right.
 
-**Rangieren.** Ziele werden in der eingestellten Schreibweise getippt
-(`3 2a`, `L3 2a`, `L3-2a`) und an **beiden** Enden geführt. Neben Zielen nimmt
-das Feld **Vorlagen** an — mitgeliefert *direkt*, *defekt*, *12k*, die Liste
-ist änderbar. Alles andere bleibt ein Fehler: ein vertipptes Ziel soll
-auffallen.
+**Terminate cables.** A cable lies on the strips in one or more sections, may
+run past the end of as many strips as it needs — the question comes as often as
+the rest needs strips — and may be **shortened** (a 6-pair cable with five
+pairs terminated). The **cable type** brings the wire colours with it — the
+usual colour sequences are supplied, your own types are a YAML file. In the
+frame overview a cable can be **moved** with the mouse (copied with Ctrl), cut
+and pasted; it takes colours, designations, remarks and jumpers along.
+*Terminate remaining lines* takes on all shortened lines at once — where each
+rest goes is up to you, prefilled with a proposal; a right click terminates a
+single line at exactly the place clicked. A line is removed completely or — if
+it lies in several sections — only the piece clicked; it is shortened
+afterwards and its rest can be terminated again. A line lying in several pieces
+carries a number on each: *Halle Ost (1)*, *Halle Ost (2)*.
 
-**Blätter gestalten.** Was auf den Blättern steht, sagen die **Projektdaten**
-(Firma, Kunde, Anlagen- und Kundennummer, gezeichnet, erstellt, Stand, geprüft
-— dazu frei benannte eigene Felder); wie sie aussehen, die
-**Blattvorlage**: Spalten, Ränder, Schriftgrößen und der Aufbau des
-Schriftfeldes. Drei Vorlagen sind dabei, eigene sind eine YAML-Datei — oder
-entstehen im mitgelieferten **Blattvorlagen-Editor** mit sofortiger Vorschau
-(von Haus aus aus, einzuschalten unter *Erweiterungen verwalten*).
-Vor dem Einspielen prüft *Tools* eine Vorlagendatei und frischt veraltete
-Angaben auf.
+**Label the strips.** The strip view is the work surface: colour, designation,
+jumper and remark per wire. A cell can be **split into two labelling fields**
+(with a percentage), aligned, set bold or italic individually. Enter moves one
+row down, Ctrl+C/X/V work on cells and blocks, and a click on a cable in the
+layout jumps to its start.
 
-**Ausgeben.** Die **Vorschau** zeigt jedes Blatt so, wie es gedruckt wird
-(vergrößerbar bis zur wahren Größe). Daraus entstehen ein **PDF**, eine
-**Excel-Mappe** im Blattbild samt Datenlisten und **CSV**-Listen für die
-Weiterverarbeitung — einzeln oder mit *Komplett* alle drei auf einmal unter
-einem Namen.
+**Jumper.** Targets are typed in the chosen notation (`3 2a`, `L3 2a`,
+`L3-2a`) and kept at **both** ends. Besides targets the field accepts
+**templates** — supplied are *direkt*, *defekt*, *12k*, and the list can be
+changed. Everything else stays an error: a mistyped target should stand out.
 
-**Einmal am Tag nach Updates sehen** (*Einstellungen*, abschaltbar): das
-Programm fragt die öffentliche Releaseliste und sagt in der Statuszeile
-Bescheid, wenn eine neuere Fassung da ist. Heruntergeladen wird nichts,
-gesendet nichts außer der Anfrage; abgeschaltet geht es **nie** ins Netz.
-*Hilfe ▸ Nach Updates sehen…* fragt auf Knopfdruck und sagt in jedem Fall, was
-herauskam.
+**Lay out the sheets.** What stands on the sheets comes from the **project
+data** (company, customer, installation and customer number, drawn, created,
+revision, checked — plus freely named own fields); how it looks comes from the
+**sheet template**: columns, margins, font sizes and the build of the title
+block. Three templates are supplied, your own are a YAML file — or they come
+out of the built-in **sheet template editor** with an immediate preview (off
+by default, switched on under *Manage extensions*).
+Before a template file is taken into use, *Tools* checks it and refreshes
+outdated entries.
 
-**Ein Projekt anlegen** (*Erweiterungen ▸ Projekt anlegen…*): ein Projekt
-besteht selten aus einem Verteiler. Hier stehen sie als Liste — je Zeile Name,
-Verteilernummer und **Geometrie** (eine Verteilervorlage oder eigene Zahlen;
-eine neue Zeile erbt die Wahl der letzten) —, dazu einmal die
-**Projektdaten**; alles entsteht in **einem Projektordner**, darin je Verteiler
-ein Unterordner mit seiner Projektdatei. **Beilagen** kommen mit: vorgegebene
-Dateien und ganze Ordner, jede in ihrem Unterordner — **einmal** in den
-Projektordner, nicht in jeden Verteilerordner —, damit ein frischer
-Projektordner aussieht wie der vom letzten Mal (`Fotos/`,
-`Messprotokolle/Vorlage.xlsx`). Überschrieben wird dabei nichts.
+**Output.** The **preview** shows every sheet the way it will be printed
+(zoomable up to true size). From it come a **PDF**, an **Excel workbook** in
+the sheet layout together with data lists, and **CSV** lists for further
+processing — one at a time, or all three at once under one name with
+*Complete*.
 
-**Rechtschreibung prüfen** (*Erweiterungen ▸ Rechtschreibung…*): Bezeichnungen,
-Bemerkungen, Kabelnamen und Projektdaten werden auf Knopfdruck nachgelesen, und
-was zu beanstanden ist, steht mit Vorschlag in einer Liste — zum Übernehmen
-oder zum Hinspringen. Zwei Prüfer, jeder für sich zuzuschalten: ein
-**Wörterbuch auf diesem Rechner** (Hunspell, findet Tippfehler, nichts
-verlässt den Rechner — von Haus aus an) und ein **LanguageTool**-Server
-(findet auch Grammatik, dafür gehen die Texte hinaus — von Haus aus aus). Von
-selbst geht nichts hinaus: vor der ersten Anfrage an eine auswärtige Adresse
-wird gefragt, und wer seine Verteiler im Haus behalten will, trägt einen
-eigenen LanguageTool-Server ein oder lässt es beim Wörterbuch. Eigene Wörter —
-`Melderkreis`, Hausbegriffe — nimmt eine eigene Wortliste auf.
+**A look for updates once a day** (*Settings*, switchable): the program asks
+the public release list and says in the status bar when a newer version is
+out. Nothing is downloaded, nothing is sent beyond the request; switched off
+it **never** goes online. *Help ▸ Look for updates…* asks at the press of a
+button and says in every case what came of it.
 
-**Ein Verteiler zum Ausprobieren** (*Erweiterungen ▸ Zufallsverteiler…*):
-gewählt wird nur die **Verteilervorlage**, den Rest würfelt das Programm —
-Kabel mit Typ und Adernfarben, Bezeichnungen, Bemerkungen, Rangierungen,
-gekürzte Kabel und Projektdaten. Es entsteht ein neuer, ungespeicherter
-Verteiler, an dem sich Blattvorlagen, Ausgabe und Bedienung zeigen lassen,
-ohne erst eine halbe Stunde zu tippen. Die Erweiterung ist von Haus aus aus
-und wird unter *Erweiterungen verwalten* eingeschaltet.
+**Creating a project** (*Extensions ▸ Create project…*): a project rarely
+consists of one frame. Here they stand as a list — name, frame number and
+**geometry** per row (a frame template or your own numbers; a new row inherits
+the choice of the last one) —, together with the **project data** once; all of
+it is created in **one project folder**, with a subfolder per frame holding its
+project file. **Enclosures** come along: predefined files and whole folders,
+each in its subfolder — **once** into the project folder, not into every frame
+folder —, so that a fresh project folder looks like the one from last time
+(`Fotos/`, `Messprotokolle/Vorlage.xlsx`). Nothing is overwritten in the
+process.
 
-**An Verteilerly_CSV2Excel übergeben** (Knopf *An CSV2Excel* in der
-Werkzeugleiste, nur unter Windows): das eigene Werkzeug Verteilerly_CSV2Excel
-überträgt einen Verteiler in feste Excel-Mustertabellen. Die
-Erweiterung schreibt den offenen Verteiler als CSV oder als Projektdatei
-(`.vtly`, ab Werkzeug 1.2.0) – fest eingestellt oder jedes Mal gefragt – und
-startet das Werkzeug mit ihr; wo es liegt, steht unter *Erweiterungen ▸ CSV2Excel einrichten…*. Sie
-ist von Haus aus aus und wird unter *Erweiterungen verwalten* eingeschaltet.
+**Spell check** (*Extensions ▸ Spell check…*): designations, remarks, cable
+names and project data are read through at the press of a button, and what
+there is to object to stands in a list with its suggestion — to apply or to
+jump to. Two checkers, each to be switched on separately: a **dictionary on
+this computer** (Hunspell, finds typing mistakes, nothing leaves the computer
+— on by default) and a **LanguageTool** server (finds grammar as well, but the
+texts go out for it — off by default). Nothing goes out by itself: before the
+first request to an outside address you are asked, and whoever wants to keep
+their frames in the house enters a LanguageTool server of their own or leaves
+it at the dictionary. Words of your own — `Melderkreis`, the terms of your
+house — go into your own word list.
 
-**Dazu im Alltag.** Suchen über den ganzen Verteiler, Zurücknehmen und
-Wiederherstellen der letzten fünfzig Schritte, die **letzten fünf Verteiler**
-im Menü *Datei*, **schreibgeschützt öffnen**,
-helles und dunkles Erscheinungsbild, Sichern und Einspielen aller Vorlagen und
-Einstellungen, und ein Protokoll, das sagt, was das Programm getan hat.
-Erweitern lässt es sich mit eigenen Python-Modulen.
+**A frame to try out** (*Extensions ▸ Random frame…*): only the **frame
+template** is chosen, the rest is rolled by the program — cables with type and
+wire colours, designations, remarks, jumpers, shortened cables and project
+data. It creates a new, unsaved frame on which sheet templates, output and
+operation can be shown without typing for half an hour first. The extension is
+off by default and is switched on under *Manage extensions*.
 
-## Installieren
+**Hand over to Verteilerly_CSV2Excel** (button *To CSV2Excel* in the toolbar,
+Windows only): the companion tool Verteilerly_CSV2Excel transfers a frame into
+fixed Excel master tables. The extension writes the open frame as CSV or as a
+project file (`.vtly`, from tool version 1.2.0) — fixed or asked every time —
+and starts the tool with it; where it lies is set under *Extensions ▸ Set up
+CSV2Excel…*. It is off by default and is switched on under *Manage extensions*.
+
+**And for everyday work.** Searching across the whole frame, undo and redo of
+the last fifty steps, the **last five frames** in the *File* menu, **opening
+read-only**, a light and a dark appearance, backup and restore of all templates
+and settings, and a log that says what the program did. It can be extended with
+your own Python modules.
+
+## Installation
 
 ### Linux — AppImage
 
@@ -134,133 +138,130 @@ chmod +x Verteilerly-<version>-x86_64.AppImage
 ./Verteilerly-<version>-x86_64.AppImage
 ```
 
-Das Abbild (etwa 40 MB) bringt **Python 3.15 und Qt selbst mit**; verlangt wird
-nur eine glibc ab 2.34 (Debian 12, Ubuntu 22.04 und neuer). Nichts wird
-installiert.
+The image (about 40 MB) brings **Python 3.15 and Qt along**; all it asks for
+is a glibc from 2.34 (Debian 12, Ubuntu 22.04 and newer). Nothing is
+installed.
 
-Seine Vorlagen und Einstellungen legt das Programm beim ersten Start in
-`~/.config/Verteilerly` ab; dorthin schreibt es auch. Gelesen wird darüber
-hinaus ein Ordner `daten` **neben der Abbilddatei**, und zwar zuerst — damit
-lässt sich Verteilerly samt eigener Vorlagen auf einem Stick mitnehmen; ist
-dort kein Benutzerordner beschreibbar, wird auch darin gespeichert.
+On first start the program puts its templates and settings into
+`~/.config/Verteilerly`, and that is where it writes. Beyond that it reads a
+folder `daten` **next to the image file**, and that one first — so Verteilerly
+travels on a stick together with your own templates; where no user folder can
+be written, it saves there as well.
 
 ```bash
-./Verteilerly-<version>-x86_64.AppImage --selbsttest   # Kurzbericht: Fassung, Pfade, Probe-PDF
+./Verteilerly-<version>-x86_64.AppImage --selbsttest   # short report: version, paths, sample PDF
 ```
 
 ### Windows — .exe
 
-Eine einzelne Datei, ohne Installation startbar:
-`Verteilerly_<version>.exe`. Die Grundausstattung steckt darin; beim ersten
-Start legt das Programm sie in einen Ordner `daten` **neben** der Datei, wo sie
-änderbar ist. Für den Stick gibt es die PortableApps-Fassung mit ihrem
-Starter.
+A single file, startable without installation: `Verteilerly_<version>.exe`.
+The basic equipment is inside it; on first start the program puts it into a
+folder `daten` **next to** the file, where it can be changed. For the stick
+there is the PortableApps edition with its launcher.
 
-Projektdateien (`.vtly`) verknüpft *Tools ▸ Projektdateien verknüpfen…* auf
-Knopfdruck — nur für den angemeldeten Benutzer, ohne erhöhte Rechte.
-Eingetragen wird der **Starter**, nicht das Programm dahinter: darum übersteht
-die Verknüpfung ein Update. Die reine `.exe` trägt ihre Fassung im Namen —
-ist die eingetragene Datei nach einem Update weg, zieht der Start die
-Verknüpfung selbst nach; liegt sie noch da, meldet er es nur und der Dialog
-bietet *Verknüpfung erneuern* an. Hat jemand „Öffnen mit ▸ Immer
-diese App" gewählt, gilt weiter diese Wahl — sie lässt sich von außen nicht
-setzen.
+Project files (`.vtly`) are linked by *Tools ▸ Link project files…* at the
+press of a button — for the signed-in user only, without elevated rights. What
+is registered is the **launcher**, not the program behind it: that is why the
+link survives an update. The plain `.exe` carries its version in its name —
+where the registered file is gone after an update, the start carries the link
+over by itself; where it is still there, the start only reports it and the
+dialog offers *Renew the link*. Where someone has chosen “Open with ▸ Always use this
+app”, that choice still wins — it cannot be set from outside.
 
-### Aus dem Quellbaum
+### From the source tree
 
 ```bash
-python3 -m venv --without-pip .venv                 # Debian: ensurepip fehlt
+python3 -m venv --without-pip .venv                 # Debian: ensurepip is missing
 curl -sS https://bootstrap.pypa.io/get-pip.py | .venv/bin/python3
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python3 -m verteilerly
 ```
 
-Gebraucht werden ein aktuelles Python 3 — entwickelt und gebaut wird mit
-**3.15** — und die vier Pakete aus `requirements.txt`: PySide6 (Oberfläche),
-ReportLab (PDF), openpyxl (Excel) und PyYAML (Vorlagen). Für die Tests kommt
-pypdf dazu, zum Verpacken PyInstaller.
+What is needed is a current Python 3 — development and builds use **3.15** —
+and the four packages from `requirements.txt`: PySide6 (interface), ReportLab
+(PDF), openpyxl (Excel) and PyYAML (templates). The tests add pypdf, packaging
+adds PyInstaller.
 
-## Bauen
+## Building
 
-Ein Aufruf, zwei Plattformen — gebaut wird immer **auf** der Zielplattform,
-PyInstaller packt den Python, der es aufruft:
+One call, two platforms — building always happens **on** the target platform,
+PyInstaller packs the Python that calls it:
 
 ```bash
-.venv/bin/python3 werkzeuge/bauen.py                 # AppImage (Linux) bzw. .exe (Windows)
-.venv/bin/python3 werkzeuge/bauen.py --sauber        # Bau- und Zielordner vorher leeren
-.venv/bin/python3 werkzeuge/bauen.py --ohne-pruefung # ohne Blick auf PyPI
+.venv/bin/python3 werkzeuge/bauen.py                 # AppImage (Linux) or .exe (Windows)
+.venv/bin/python3 werkzeuge/bauen.py --sauber        # empty build and output folder first
+.venv/bin/python3 werkzeuge/bauen.py --ohne-pruefung # without looking at PyPI
 ```
 
-Das Ergebnis liegt in `auslieferung/`. Der erste Bau eines Tages sieht nach, ob
-es neuere Fassungen der Abhängigkeiten oder der Python-Basis gibt, und meldet
-das — abgebrochen wird deswegen nie, ohne Netz wird weitergebaut.
+The result lands in `auslieferung/`. The first build of a day looks whether
+there are newer versions of the dependencies or of the Python base and reports
+them — it never aborts over that, and without a network it carries on.
 
-**Linux** (`werkzeuge/appimage.py`): Grundlage ist eine python-appimage mit
-Python 3.15; die Systembibliotheken kommen aus Debian bookworm statt vom
-Baurechner, damit die glibc-Untergrenze dieselbe bleibt. Qt wird auf das
-beschnitten, was das Programm anfasst — so bleiben es 40 statt 60 MB.
+**Linux** (`werkzeuge/appimage.py`): the base is a python-appimage with Python
+3.15; the system libraries come from Debian bookworm instead of from the build
+machine, so that the glibc floor stays the same. Qt is cut down to what the
+program touches — that keeps it at 40 instead of 60 MB.
 
-**Windows** (`build_windows.ps1` mit `Verteilerly.spec`), auf einem
-Windows-Rechner:
+**Windows** (`build_windows.ps1` with `Verteilerly.spec`), on a Windows
+machine:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build_windows.ps1
 ```
 
-Die Version ist das Releasedatum (`jahr.monat.tag`, weitere Bauten desselben
-Tages mit `b2`, `b3` …). Gesetzt wird sie aus den Git-Tags:
+The version is the release date (`year.month.day`, further builds of the same
+day with `b2`, `b3` …). It is set from the git tags:
 
 ```bash
-.venv/bin/python3 werkzeuge/release.py            # nächste Version anzeigen
-.venv/bin/python3 werkzeuge/release.py --setzen   # schreiben, committen, taggen
+.venv/bin/python3 werkzeuge/release.py            # show the next version
+.venv/bin/python3 werkzeuge/release.py --setzen   # write, commit, tag
 ```
 
-Ein **Release** entsteht aus den gebauten Dateien. Wo das Repo gespiegelt
-wird, überträgt der Spiegel nur Zweige und Tags — Releases und ihre Anhänge
-legt `werkzeuge/github_release.py` nach:
+A **release** is made from the built files. Where the repository is mirrored,
+the mirror only carries branches and tags — releases and their attachments are
+added by `werkzeuge/github_release.py`:
 
 ```bash
-python3 werkzeuge/github_release.py --probe auslieferung/Verteilerly-*   # erst zeigen
-python3 werkzeuge/github_release.py auslieferung/Verteilerly-*           # dann anlegen
+python3 werkzeuge/github_release.py --probe auslieferung/Verteilerly-*   # show first
+python3 werkzeuge/github_release.py auslieferung/Verteilerly-*           # then create
 ```
 
-Es wartet, bis der Tag drüben ist, legt das Release an (oder nimmt ein
-vorhandenes), lädt die Dateien hoch und prüft jede per SHA256 gegen.
-Repo-Kennung und Token stehen **außerhalb** des Repos — in
-`$VERTEILERLY_GITHUB_SLUG` und `$GITHUB_TOKEN` oder als `github_repo` und
-`github_token` im Arbeitsordner; der Token braucht nur *Contents: Read and
-write*.
+It waits until the tag has arrived, creates the release (or takes an existing
+one), uploads the files and verifies each by SHA256. The repository slug and
+the token live **outside** the repository — in `$VERTEILERLY_GITHUB_SLUG` and
+`$GITHUB_TOKEN` or as `github_repo` and `github_token` in the working folder;
+the token only needs *Contents: Read and write*.
 
-## Handbuch
+## Manual
 
-Das Benutzerhandbuch ist die Dokumentation, die das Programm unter *Hilfe ▸
-Dokumentation* zeigt. Als PDF gesetzt wird sie mit:
+The user manual is the documentation the program shows under *Help ▸
+Documentation*. It is set as a PDF with:
 
 ```bash
-.venv/bin/python3 werkzeuge/handbuch.py              # deutsch und englisch
-.venv/bin/python3 werkzeuge/handbuch.py --sprache en # nur eine Sprache
+.venv/bin/python3 werkzeuge/handbuch.py              # German and English
+.venv/bin/python3 werkzeuge/handbuch.py --sprache en # one language only
 ```
 
-Die Dateien landen in `auslieferung/` — `Verteilerly-Handbuch-<version>.pdf`
-und `Verteilerly-Manual-<version>.pdf`, mit Titelblatt, Inhaltsverzeichnis und
-Seitenzahlen.
+The files land in `auslieferung/` — `Verteilerly-Handbuch-<version>.pdf` and
+`Verteilerly-Manual-<version>.pdf`, with a title page, a table of contents and
+page numbers.
 
 ## Tests
 
-Geprüft wird mit `unittest`, ohne Bildschirm (die GUI-Tests laufen offscreen).
-Die ganze Reihe braucht etwa zwei Minuten:
+Checking is done with `unittest`, without a screen (the GUI tests run
+offscreen). The whole suite takes about a minute:
 
 ```bash
-.venv/bin/python3 -m unittest discover -s tests -t .   # alle Tests
-.venv/bin/python3 -m unittest tests.test_layout        # eine Datei
+.venv/bin/python3 -m unittest discover -s tests -t .   # all tests
+.venv/bin/python3 -m unittest tests.test_layout        # one file
 ```
 
-## Lizenz
+## Licence
 
-Große Teile des Projekts wurden mithilfe von KI (Claude Code) erstellt.
+Large parts of this project were created with the help of AI (Claude Code).
 
-Verteilerly steht unter der **GPL-3.0-or-later** (`LICENSE`). Die
-mitgelieferten Bestandteile stehen unter LGPL, BSD, MIT und PSF; ihre Texte
-liegen in `lizenzen/`, jede Quelle samt Adresse in `lizenzen/QUELLEN.txt`.
-*Hilfe ▸ Über Verteilerly* zeigt im Programm, was gerade geladen ist, mit
-Fassung und Lizenz.
+Verteilerly is under the **GPL-3.0-or-later** (`LICENSE`). The bundled
+components are under LGPL, BSD, MIT and PSF; their texts are in `lizenzen/`,
+every source with its address in `lizenzen/QUELLEN.txt`. *Help ▸ About
+Verteilerly* shows in the program what is currently loaded, with version and
+licence.
